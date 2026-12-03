@@ -57,30 +57,39 @@ named field (experience, project_idea or availability.notes). Respect negation. 
 reasons may describe content needing human clarification. Never invent rule findings."""
 
 
-def _private_patterns(application: dict) -> list[re.Pattern]:
+def _private_text(application: dict) -> re.Pattern:
     """Also withhold known identifiers if the applicant repeats them in prose."""
     values = [application["application_id"]]
-    phones = []
+    names = set()
+    patterns = [
+        r"[\w.+-]+@[\w.-]+\.[\w-]+",
+        r"(?<!\w)\+?\d(?:[ ().-]*\d){6,14}(?!\w)",
+    ]
     for key in ("applicant", "guardian", "emergency_contact"):
         contact = application.get(key)
-        if isinstance(contact, dict):
-            values.extend(contact.get(k) for k in ("name", "email", "date_of_birth"))
-            phones.append(contact.get("phone"))
-    patterns = [re.escape(v.strip()) for v in values if isinstance(v, str) and v.strip()]
-    for phone in phones:
-        if isinstance(phone, str) and phone.strip():
-            patterns.append(re.escape(phone.strip()))
-            digits = re.sub(r"\D", "", phone)
-            if len(digits) >= 7:
-                patterns.append(r"[\s().+-]*".join(digits))
-    return [re.compile(p, re.I) for p in sorted(patterns, key=len, reverse=True)]
+        if not isinstance(contact, dict):
+            continue
+        values.extend(contact.get(k) for k in ("email", "phone", "date_of_birth"))
+        name = contact.get("name")
+        if isinstance(name, str) and name.strip():
+            names.add(name.strip())
+            names.update(word for word in name.split() if len(word) >= 3)
+    # Remove complete identifiers before names, including identifiers inside links.
+    identifiers = {v.strip() for v in values if isinstance(v, str) and v.strip()}
+    for value in sorted(identifiers, key=len, reverse=True):
+        if len(value) < 3:
+            names.add(value)
+        else:
+            patterns.append(re.escape(value))
+    for value in sorted(names, key=len, reverse=True):
+        patterns.append(r"(?<!\w)" + re.escape(value) + r"(?!\w)")
+    return re.compile("|".join(patterns), re.I)
 
 
 def build_payload(application: dict, area_names: dict[str, str], index: int, model: str) -> dict:
     """Construct the entire public request from an allowlist, before adding HTTP auth."""
-    fields = source_fields(application)
-    for pattern in _private_patterns(application):
-        fields = {key: pattern.sub("[redacted]", value) for key, value in fields.items()}
+    private = _private_text(application)
+    fields = {key: private.sub("[redacted]", value) for key, value in source_fields(application).items()}
     data = {
         "application_id": f"case-{index}", **fields,
         "requested_areas": [{"area_id": key, "name": area_names[key]}

@@ -44,6 +44,14 @@ def test_env_file_is_local_to_settings_and_environment_wins(tmp_path, monkeypatc
     assert settings.api_key not in repr(settings)
 
 
+def test_contact_redaction_preserves_other_words_in_interest_text():
+    app = {"application_id": "A-1", "requested_areas": [], "applicant": {"name": "Ann Clark"},
+           "experience": "Ann is planning a quilt. Reach me at alternate@example.net or +1 (555) 987-6543."}
+    payload = build_payload(app, {}, 1, "model")
+    data = json.loads(payload["messages"][1]["content"].splitlines()[1])
+    assert data["experience"] == "[redacted] is planning a quilt. Reach me at [redacted] or [redacted]."
+
+
 APP = {"application_id": "PRIVATE-ID", "requested_areas": ["TEXT"], "experience": "I sew quilts.",
        "project_idea": "A jacket.", "availability": {"notes": "Weekends"}}
 AREAS = {"TEXT": "Textiles studio", "WOOD": "Woodshop"}
