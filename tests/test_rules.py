@@ -101,6 +101,8 @@ def test_reference_date_determines_dst_offset():
     (None, [], "Missing availability timezone"),
     (" ", [], "Missing availability timezone"),
     ("Invalid/City", [], "Invalid availability timezone"),
+    ("Asia", [], "Invalid availability timezone"),
+    ("Asia\\Kolkata", [], "Invalid availability timezone"),
     ("../UTC", [], "Invalid availability timezone"),
     ("UTC", [], "No availability windows"),
     ("UTC", [window("Tues", "12:00", "14:00")], "Invalid weekday"),

@@ -6,8 +6,9 @@ import re
 from calendar import monthrange
 from collections.abc import Iterable, Iterator
 from datetime import UTC, date, datetime, time, timedelta
+from functools import cache
 from pathlib import Path
-from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+from zoneinfo import ZoneInfo, available_timezones
 
 from .ingest import Submission
 
@@ -96,17 +97,15 @@ def check_induction(application: dict, area: dict, as_of: date) -> tuple[str, st
 
 
 _DAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+_timezone_names = cache(available_timezones)
 
 
 def _timezone(name: object, label: str) -> ZoneInfo:
     if name is None or (isinstance(name, str) and not name.strip()):
         raise ValueError(f"Missing {label} timezone")
-    if isinstance(name, str):
-        try:
-            return ZoneInfo(name)
-        except (ValueError, ZoneInfoNotFoundError):
-            pass
-    raise ValueError(f"Invalid {label} timezone")
+    if not isinstance(name, str) or name not in _timezone_names():
+        raise ValueError(f"Invalid {label} timezone")
+    return ZoneInfo(name)
 
 
 def _clock(value: object) -> time:
