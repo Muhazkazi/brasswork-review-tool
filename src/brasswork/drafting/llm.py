@@ -3,10 +3,14 @@
 import json
 import os
 import re
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .schema import ALLOWED_TAGS, source_fields
+import httpx
+
+from .offline import draft_application
+from .schema import ALLOWED_TAGS, is_source_quote, source_fields, validate_draft
 
 
 @dataclass(frozen=True)
@@ -85,3 +89,99 @@ def build_payload(application: dict, area_names: dict[str, str], index: int, mod
         {"role": "system", "content": _SYSTEM},
         {"role": "user", "content": f"<application_data>\n{encoded}\n</application_data>"},
     ]}
+
+
+_FENCE = re.compile(r"```(?:json)?\s*(.*?)\s*```", re.I | re.S)
+_FALLBACK = "LLM draft failed, offline fallback used"
+_VERDICT = re.compile(
+    r"\b(?:approv(?:e|ed)|accept(?:ed)?|declin(?:e|ed)|reject(?:ed)?)\s+(?:this |the )?(?:application|applicant)|"
+    r"\b(?:applicant|application)\s+(?:(?:should|must) be |is )?(?:approved|accepted|declined|rejected|eligible|ineligible)|"
+    r"^\s*(?:approved|accepted|declined|rejected)\b|"
+    r"\b(?:passes|fails|meets|satisfies)\s+(?:the |all )?(?:age|induction|availability|eligibility) (?:checks?|rules?|requirements?)",
+    re.I)
+
+
+def _read_reply(response: httpx.Response) -> dict:
+    content = response.json()["choices"][0]["message"]["content"]
+    if not isinstance(content, str):
+        raise ValueError("Expected a text reply")
+    content = content.strip()
+    fence = _FENCE.fullmatch(content)
+    draft = json.loads(fence.group(1) if fence else content)
+    if not isinstance(draft, dict):
+        raise ValueError("Expected a draft object")
+    return draft
+
+
+def _finish(draft: dict, application: dict, requested_ids: set[str], baseline: dict, model: str) -> dict:
+    """Repair supported list items, validate types, then add locally owned findings."""
+    draft.update(application_id=application["application_id"], drafted_by="llm", model=model)
+    for key in ("tags", "evidence", "suggested_areas"):
+        if not isinstance(draft.get(key), list):
+            raise ValueError(f"Expected a list for {key}")
+    sources = source_fields(application)
+    repairs = []
+    tags = list(dict.fromkeys(t for t in draft["tags"] if isinstance(t, str) and t in ALLOWED_TAGS))
+    evidence = [e for e in draft["evidence"] if is_source_quote(e, sources)]
+    areas = [a for a in draft["suggested_areas"] if isinstance(a, dict)
+             and isinstance(a.get("area_id"), str) and a["area_id"] in requested_ids]
+    for key, cleaned in (("tags", tags), ("evidence", evidence), ("suggested_areas", areas)):
+        if len(cleaned) != len(draft[key]):
+            repairs.append(f"content: Dropped invalid or duplicate entries from {key}.")
+        draft[key] = cleaned
+    validate_draft(draft, application, requested_ids)
+
+    model_reasons = []
+    for reason in draft["review_reasons"]:
+        if reason.strip().lower().startswith("rules:"):
+            repairs.append("content: Dropped a model-generated rule finding.")
+        else:
+            model_reasons.append("content: " + reason.removeprefix("content:").strip())
+    prose = [draft["summary"], *model_reasons, *draft["questions_for_staff"],
+             *(a["reason"] for a in areas)]
+    if any(_VERDICT.search(s.removeprefix("content: ")) for s in prose):
+        raise ValueError("Model supplied a decision or rule judgment")
+    if draft["needs_review"] and not model_reasons:
+        model_reasons.append("content: The model flagged the text for staff review.")
+    draft["review_reasons"] = list(dict.fromkeys(baseline["review_reasons"] + repairs + model_reasons))
+    draft["needs_review"] = bool(draft["review_reasons"])
+    draft["questions_for_staff"] = list(dict.fromkeys(baseline["questions_for_staff"] + draft["questions_for_staff"]))
+    return draft
+
+
+def _retry_delay(response: httpx.Response) -> float:
+    try:
+        return max(1.0, min(float(response.headers.get("Retry-After", "1")), 30.0))
+    except ValueError:
+        return 1.0
+
+
+def draft_one(application: dict, index: int, area_names: dict[str, str], checks,
+              settings: Settings, client: httpx.Client) -> dict:
+    baseline = draft_application(application, area_names.keys(), checks)
+    if settings.base_url and settings.model:
+        payload = build_payload(application, area_names, index, settings.model)
+        headers = {"Authorization": f"Bearer {settings.api_key}"} if settings.api_key else {}
+        endpoint = settings.base_url.rstrip("/") + "/chat/completions"
+        requested_ids = area_names.keys() & application["requested_areas"]
+        for attempt in range(2):
+            delay = 0.0
+            try:
+                response = client.post(endpoint, json=payload, headers=headers)
+                if response.is_success:
+                    return _finish(_read_reply(response), application, requested_ids, baseline, settings.model)
+                if response.status_code not in {408, 425, 429} and not response.is_server_error:
+                    break
+                delay = _retry_delay(response)
+            except httpx.InvalidURL:
+                break
+            except httpx.RequestError:
+                delay = 1.0
+            except (ValueError, KeyError, IndexError, TypeError, RecursionError):
+                # Untrusted provider envelope, JSON, or draft. Do not log its contents.
+                pass
+            if attempt == 0 and delay:
+                time.sleep(delay)
+    baseline["review_reasons"].append(_FALLBACK)
+    baseline["needs_review"] = True
+    return baseline
