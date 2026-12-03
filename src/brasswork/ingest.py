@@ -62,7 +62,7 @@ def _validate(record: dict) -> str:
     if not isinstance(availability, dict):
         availability = record["availability"] = {}
     windows = availability.get("windows")
-    availability["windows"] = [w for w in windows if isinstance(w, dict)] if isinstance(windows, list) else []
+    availability["windows"] = windows if isinstance(windows, list) else []
     return ""
 
 

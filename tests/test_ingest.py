@@ -146,10 +146,13 @@ def test_equal_instants_use_later_line_and_invalid_latest_does_not_replace_it(tm
     assert [r.line_number for r in result.rejected] == [3]
 
 
-def test_offline_cli_counts_physical_lines_and_rewrites_both_reports(tmp_path, monkeypatch, capsys):
+def test_offline_cli_counts_physical_lines_and_rewrites_all_reports(tmp_path, monkeypatch, capsys):
     source = tmp_path / "applications.jsonl"
     dest = tmp_path / "reports"
     record = json.dumps(application())
+    (tmp_path / "areas.json").write_text(json.dumps({
+        "as_of": "2025-01-01", "slot_timezone": "Asia/Kolkata", "areas": [],
+    }), encoding="utf-8")
     source.write_text(f"\n{record}\n{record}\n[]\n \n", encoding="utf-8")
     for key in ("LLM_BASE_URL", "LLM_MODEL", "LLM_API_KEY"):
         monkeypatch.delenv(key, raising=False)
@@ -164,6 +167,9 @@ def test_offline_cli_counts_physical_lines_and_rewrites_both_reports(tmp_path, m
     assert capsys.readouterr().out.splitlines() == [
         "Lines read: 5", "Valid: 2", "Rejected: 2", "Superseded: 0", "Current: 1"
     ]
+    columns = ["application_id", "area_id", "check", "result", "detail"]
+    with (dest / "rule_checks.csv").open(encoding="utf-8", newline="") as stream:
+        assert list(csv.reader(stream)) == [columns, ["APP-1", "ROBOTICS", "area_open", "fail", "area_id not in areas.json"]]
 
     source.write_text("", encoding="utf-8")
     runpy.run_module("brasswork", run_name="__main__")
@@ -171,3 +177,5 @@ def test_offline_cli_counts_physical_lines_and_rewrites_both_reports(tmp_path, m
         assert list(csv.reader(stream)) == [["line_number", "application_id", "reason"]]
     with (dest / "superseded.csv").open(encoding="utf-8", newline="") as stream:
         assert list(csv.reader(stream)) == [["application_id", "replaced_by"]]
+    with (dest / "rule_checks.csv").open(encoding="utf-8", newline="") as stream:
+        assert list(csv.reader(stream)) == [columns]
