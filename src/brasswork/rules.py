@@ -1,9 +1,15 @@
 """Deterministic, per-area checks for current applications."""
 
-from calendar import monthrange
-from datetime import UTC, date, datetime, time, timedelta
+import csv
+import json
 import re
+from calendar import monthrange
+from collections.abc import Iterable, Iterator
+from datetime import UTC, date, datetime, time, timedelta
+from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+from .ingest import Submission
 
 
 def _date(value: object) -> date | None:
@@ -146,3 +152,33 @@ def check_availability(availability: dict, area: dict, slot_timezone: str, as_of
     except ValueError as exc:
         return "unclear", str(exc)
     return ("pass" if best >= 60 else "fail"), f"Best overlap {best} minutes (60 required)"
+
+
+def rule_rows(current: Iterable[Submission], catalog: dict) -> Iterator[tuple[str, str, str, str, str]]:
+    as_of = date.fromisoformat(catalog["as_of"])
+    areas = {area["area_id"]: area for area in catalog["areas"]}
+    for submission in current:
+        application = submission.application
+        app_id = submission.application_id
+        for area_id in application["requested_areas"]:
+            area = areas.get(area_id)
+            if area is None:
+                yield app_id, area_id, "area_open", "fail", "area_id not in areas.json"
+                continue
+            if area["status"] != "open":
+                yield app_id, area_id, "area_open", "fail", f"Area status is {area['status']}"
+                continue
+            yield app_id, area_id, "area_open", "pass", "Area is open"
+            yield app_id, area_id, "age", *check_age(application, area, as_of)
+            yield app_id, area_id, "induction", *check_induction(application, area, as_of)
+            availability = application["availability"]
+            yield app_id, area_id, "availability", *check_availability(availability, area, catalog["slot_timezone"], as_of)
+
+
+def write_rule_checks(current: Iterable[Submission], catalog_path: Path, output_path: Path) -> None:
+    with catalog_path.open(encoding="utf-8") as source:
+        catalog = json.load(source)
+    with output_path.open("w", encoding="utf-8", errors="backslashreplace", newline="") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(("application_id", "area_id", "check", "result", "detail"))
+        writer.writerows(rule_rows(current, catalog))

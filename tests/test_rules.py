@@ -1,4 +1,9 @@
+import csv
+import json
+import runpy
+import sys
 from datetime import date
+from pathlib import Path
 
 import pytest
 
@@ -107,3 +112,39 @@ def test_reference_date_determines_dst_offset():
 def test_invalid_availability_is_unclear_even_after_a_valid_window(zone, windows, reason):
     result, detail = availability(windows, [("Tue", "18:00", "19:00")], zone)
     assert result == "unclear" and reason in detail
+
+
+def test_cli_checks_every_requested_area_on_the_current_submission(tmp_path, monkeypatch):
+    catalog_file = Path(__file__).resolve().parents[1] / "data" / "areas.json"
+    catalog = json.loads(catalog_file.read_text(encoding="utf-8"))
+    catalog["as_of"] = "2024-12-01"
+    (tmp_path / "areas.json").write_text(json.dumps(catalog), encoding="utf-8")
+    applicant = {"name": "Maker", "phone": "5550100", "date_of_birth": "2008-12-01"}
+    current = {
+        "application_id": "CURRENT", "applicant": applicant, "submitted_at": "2024-11-10T10:00:00Z",
+        "requested_areas": ["LASER", "UNKNOWN", "WOOD", "METAL"], "guardian": {"name": "Parent"},
+        "inductions": [{"induction": "IND-WOOD", "completed_on": "2024-01-01"}],
+        "availability": {"timezone": "Asia/Kolkata", "windows": [window("Tue", "18:00", "19:00")]},
+    }
+    older = dict(current, application_id="OLD", submitted_at="2024-11-01T10:00:00Z")
+    duplicate = dict(older, application_id="CURRENT", requested_areas=["TEXT"])
+    bad = dict(current, application_id="BAD", applicant={})
+    (tmp_path / "applications.jsonl").write_text(
+        "\n".join(map(json.dumps, [older, duplicate, bad, current])), encoding="utf-8"
+    )
+    output = tmp_path / "output"
+    monkeypatch.setattr(sys, "argv", ["brasswork", "--input", str(tmp_path), "--output", str(output), "--offline"])
+    runpy.run_module("brasswork", run_name="__main__")
+    with (output / "rule_checks.csv").open(encoding="utf-8", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    assert {r["application_id"] for r in rows} == {"CURRENT"}
+    assert [(r["area_id"], r["check"], r["result"]) for r in rows] == [
+        ("LASER", "area_open", "fail"), ("UNKNOWN", "area_open", "fail"),
+        ("WOOD", "area_open", "pass"), ("WOOD", "age", "pass"),
+        ("WOOD", "induction", "pass"), ("WOOD", "availability", "pass"),
+        ("METAL", "area_open", "pass"), ("METAL", "age", "fail"),
+        ("METAL", "induction", "fail"), ("METAL", "availability", "fail"),
+    ]
+    assert "closed" in rows[0]["detail"]
+    assert rows[1]["detail"] == "area_id not in areas.json"
+    assert "Age 16" in rows[3]["detail"]

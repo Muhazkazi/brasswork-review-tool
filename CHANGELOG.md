@@ -6,6 +6,7 @@
 
 - Area-specific age and named-guardian checks use date of birth on the export date. Required inductions expire at the start of their 12-month anniversary.
 - Availability checks compare weekly windows and opening hours in their IANA time zones and report the longest single overlap.
+- The CLI writes `rule_checks.csv` for every area requested on current applications. Unknown and closed areas receive only the area status check.
 
 - Run ingestion with `python -m brasswork --input <dir> --output <dir> [--offline]` to write both CSV reports and print line, validation, and matching counts.
 
