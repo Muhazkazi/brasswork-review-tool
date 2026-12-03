@@ -5,6 +5,7 @@
 ### Added
 
 - Area-specific age and named-guardian checks use date of birth on the export date. Required inductions expire at the start of their 12-month anniversary.
+- Availability checks compare weekly windows and opening hours in their IANA time zones and report the longest single overlap.
 
 - Run ingestion with `python -m brasswork --input <dir> --output <dir> [--offline]` to write both CSV reports and print line, validation, and matching counts.
 

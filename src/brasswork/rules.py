@@ -1,7 +1,9 @@
 """Deterministic, per-area checks for current applications."""
 
 from calendar import monthrange
-from datetime import date
+from datetime import UTC, date, datetime, time, timedelta
+import re
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 
 def _date(value: object) -> date | None:
@@ -85,3 +87,62 @@ def check_induction(application: dict, area: dict, as_of: date) -> tuple[str, st
     if issue:
         return "unclear", issue
     return "fail", f"No {required} on record"
+
+
+_DAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+
+
+def _timezone(name: object, label: str) -> ZoneInfo:
+    if name is None or (isinstance(name, str) and not name.strip()):
+        raise ValueError(f"Missing {label} timezone")
+    if isinstance(name, str):
+        try:
+            return ZoneInfo(name)
+        except (ValueError, ZoneInfoNotFoundError):
+            pass
+    raise ValueError(f"Invalid {label} timezone")
+
+
+def _clock(value: object) -> time:
+    if not isinstance(value, str) or not re.fullmatch(r"(?:[01][0-9]|2[0-3]):[0-5][0-9]", value):
+        raise ValueError("Invalid time (expected HH:MM)")
+    return time.fromisoformat(value)
+
+
+def _interval(day, start, end, zone: ZoneInfo, monday: date) -> tuple[datetime, datetime]:
+    if day not in _DAYS:
+        raise ValueError("Invalid weekday")
+    start_time, end_time = _clock(start), _clock(end)
+    if end_time <= start_time:
+        raise ValueError("End time must be after start time")
+    local_day = monday + timedelta(days=_DAYS.index(day))
+    return (datetime.combine(local_day, start_time, zone).astimezone(UTC),
+            datetime.combine(local_day, end_time, zone).astimezone(UTC))
+
+
+def check_availability(availability: dict, area: dict, slot_timezone: str, as_of: date) -> tuple[str, str]:
+    monday = as_of - timedelta(days=as_of.weekday())
+    try:
+        applicant_zone = _timezone(availability.get("timezone"), "availability")
+        area_zone = _timezone(slot_timezone, "area")
+        windows = availability.get("windows")
+        if not isinstance(windows, list) or not windows:
+            raise ValueError("No availability windows")
+
+        slots = [_interval(*slot, area_zone, monday) for slot in area["open_slots"]]
+        best = 0
+        for window in windows:
+            if not isinstance(window, dict):
+                raise ValueError("Invalid availability window")
+            # A Monday slot in the area's week can be Sunday for the applicant
+            # (and vice versa). Localize adjacent weeks before comparing in UTC
+            # so zoneinfo uses the offset in effect on each actual date.
+            for week in (-1, 0, 1):
+                start, end = _interval(window.get("day"), window.get("from"), window.get("to"),
+                                       applicant_zone, monday + timedelta(weeks=week))
+                for opens, closes in slots:
+                    overlap = min(end, closes) - max(start, opens)
+                    best = max(best, overlap // timedelta(minutes=1))
+    except ValueError as exc:
+        return "unclear", str(exc)
+    return ("pass" if best >= 60 else "fail"), f"Best overlap {best} minutes (60 required)"

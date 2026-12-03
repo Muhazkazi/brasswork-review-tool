@@ -2,7 +2,7 @@ from datetime import date
 
 import pytest
 
-from brasswork.rules import check_age, check_induction
+from brasswork.rules import check_age, check_availability, check_induction
 
 
 AS_OF = date(2026, 12, 1)
@@ -50,3 +50,60 @@ def test_leap_day_induction_expires_on_february_28():
     application = {"inductions": [{"induction": "IND-WOOD", "completed_on": "2024-02-29"}]}
     actual, detail = check_induction(application, WOOD, date(2025, 2, 28))
     assert actual == "fail" and "2025-02-28" in detail
+
+
+def window(day, start, end):
+    return {"day": day, "from": start, "to": end}
+
+
+def availability(windows, slots, zone="Asia/Kolkata", as_of=AS_OF):
+    return check_availability({"timezone": zone, "windows": windows},
+                              {"open_slots": slots}, "Asia/Kolkata", as_of)
+
+
+@pytest.mark.parametrize(("end", "minutes", "result"), [
+    ("19:00", 60, "pass"), ("18:59", 59, "fail"), ("18:00", 0, "fail"),
+])
+def test_single_window_overlap_boundary(end, minutes, result):
+    actual, detail = availability([window("Tue", "17:00", end)], [("Tue", "18:00", "21:00")])
+    assert actual == result and f"Best overlap {minutes} minutes" in detail
+
+
+def test_windows_are_not_summed_across_a_slot():
+    windows = [window("Tue", "18:00", "18:30"), window("Tue", "18:30", "19:00")]
+    result, detail = availability(windows, [("Tue", "18:00", "21:00")])
+    assert result == "fail" and "30 minutes" in detail
+
+
+@pytest.mark.parametrize(("zone", "win", "slot"), [
+    ("Europe/London", window("Sun", "18:00", "20:00"), ("Mon", "00:15", "01:15")),
+    ("Asia/Tokyo", window("Mon", "01:00", "02:00"), ("Sun", "21:30", "22:30")),
+])
+def test_window_can_cross_midnight_and_either_end_of_area_week(zone, win, slot):
+    result, detail = availability([win], [slot], zone)
+    assert result == "pass" and "60 minutes" in detail
+
+
+def test_reference_date_determines_dst_offset():
+    win = [window("Tue", "12:30", "13:30")]
+    slots = [("Tue", "18:00", "19:00")]
+    assert availability(win, slots, "Europe/London", date(2026, 12, 1))[0] == "pass"
+    result, detail = availability(win, slots, "Europe/London", date(2026, 7, 1))
+    assert result == "fail" and "0 minutes" in detail
+
+
+@pytest.mark.parametrize(("zone", "windows", "reason"), [
+    (None, [], "Missing availability timezone"),
+    (" ", [], "Missing availability timezone"),
+    ("Invalid/City", [], "Invalid availability timezone"),
+    ("../UTC", [], "Invalid availability timezone"),
+    ("UTC", [], "No availability windows"),
+    ("UTC", [window("Tues", "12:00", "14:00")], "Invalid weekday"),
+    ("UTC", [window("Tue", "25:00", "26:00")], "Invalid time"),
+    ("UTC", [window("Tue", "12:00", "12:00")], "after start"),
+    ("UTC", [window("Tue", "23:00", "01:00")], "after start"),
+    ("UTC", [window("Tue", "12:30", "14:00"), None], "Invalid availability window"),
+])
+def test_invalid_availability_is_unclear_even_after_a_valid_window(zone, windows, reason):
+    result, detail = availability(windows, [("Tue", "18:00", "19:00")], zone)
+    assert result == "unclear" and reason in detail
