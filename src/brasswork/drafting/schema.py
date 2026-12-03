@@ -31,6 +31,14 @@ def _text(value: object, label: str) -> None:
         raise ValueError(f"{label} must be a non-empty string")
 
 
+def is_source_quote(item: object, sources: dict[str, str]) -> bool:
+    if not isinstance(item, dict) or item.keys() != {"field", "quote"}:
+        return False
+    field, quote = item["field"], item["quote"]
+    return (isinstance(field, str) and field in sources and isinstance(quote, str)
+            and bool(quote.strip()) and quote in sources[field])
+
+
 def validate_draft(draft: dict, application: dict, area_ids: Set[str]) -> None:
     """Raise ValueError on invalid JSON-shaped data, without modifying the draft."""
     _object(draft, _FIELDS, "draft")
@@ -59,8 +67,5 @@ def validate_draft(draft: dict, application: dict, area_ids: Set[str]) -> None:
             raise ValueError("suggested area_id is absent from the catalog")
     sources = source_fields(application)
     for item in draft["evidence"]:
-        _object(item, {"field", "quote"}, "evidence item")
-        _text(item["field"], "field")
-        _text(item["quote"], "quote")
-        if item["field"] not in sources or item["quote"] not in sources[item["field"]]:
+        if not is_source_quote(item, sources):
             raise ValueError("evidence quote must occur verbatim in its named source field")

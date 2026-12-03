@@ -19,10 +19,16 @@ def main() -> None:
     result = ingest(args.input, args.output)
     catalog = json.loads((args.input / "areas.json").read_text(encoding="utf-8"))
     checks = write_rule_checks(result.current, catalog, args.output / "rule_checks.csv")
-    area_ids = {area["area_id"] for area in catalog["areas"]}
+    if args.offline:
+        area_ids = {area["area_id"] for area in catalog["areas"]}
+        drafts = (draft_application(s.application, area_ids, checks[s.application_id]) for s in result.current)
+    else:
+        from .drafting.llm import draft_applications
+
+        area_names = {area["area_id"]: area["name"] for area in catalog["areas"]}
+        drafts = draft_applications(result.current, area_names, checks)
     with (args.output / "drafts.jsonl").open("w", encoding="utf-8", newline="\n") as stream:
-        for submission in result.current:
-            draft = draft_application(submission.application, area_ids, checks[submission.application_id])
+        for draft in drafts:
             stream.write(json.dumps(draft) + "\n")
     print(f"Lines read: {result.lines_read}")
     print(f"Valid: {result.valid_count}")
