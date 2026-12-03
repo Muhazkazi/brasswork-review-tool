@@ -1,0 +1,963 @@
+application_id,area_id,check,result,detail
+APP-52884,METAL,area_open,pass,Area is open
+APP-52884,METAL,age,pass,"Age 20, meets age requirement"
+APP-52884,METAL,induction,fail,No IND-METAL on record
+APP-52884,METAL,availability,pass,Best overlap 120 minutes (60 required)
+APP-20335,PRINT3D,area_open,pass,Area is open
+APP-20335,PRINT3D,age,pass,"Age 27, meets age requirement"
+APP-20335,PRINT3D,induction,pass,IND-PRINT valid until 2027-03-17 (expiry day excluded)
+APP-20335,PRINT3D,availability,pass,Best overlap 180 minutes (60 required)
+APP-52647,PRINT3D,area_open,pass,Area is open
+APP-52647,PRINT3D,age,pass,"Age 32, meets age requirement"
+APP-52647,PRINT3D,induction,fail,No IND-PRINT on record
+APP-52647,PRINT3D,availability,pass,Best overlap 120 minutes (60 required)
+APP-90272,ELEC,area_open,pass,Area is open
+APP-90272,ELEC,age,pass,"Age 45, meets age requirement"
+APP-90272,ELEC,induction,fail,No IND-ELEC on record
+APP-90272,ELEC,availability,pass,Best overlap 120 minutes (60 required)
+APP-38531,PRINT3D,area_open,pass,Area is open
+APP-38531,PRINT3D,age,pass,"Age 21, meets age requirement"
+APP-38531,PRINT3D,induction,fail,No IND-PRINT on record
+APP-38531,PRINT3D,availability,pass,Best overlap 60 minutes (60 required)
+APP-98944,PRINT3D,area_open,pass,Area is open
+APP-98944,PRINT3D,age,pass,"Age 30, meets age requirement"
+APP-98944,PRINT3D,induction,pass,IND-PRINT valid until 2027-04-04 (expiry day excluded)
+APP-98944,PRINT3D,availability,pass,Best overlap 120 minutes (60 required)
+APP-45073,ELEC,area_open,pass,Area is open
+APP-45073,ELEC,age,fail,"Age 15, needs named guardian (stated age 19)"
+APP-45073,ELEC,induction,pass,IND-ELEC valid until 2027-05-15 (expiry day excluded)
+APP-45073,ELEC,availability,pass,Best overlap 60 minutes (60 required)
+APP-69137,METAL,area_open,pass,Area is open
+APP-69137,METAL,age,pass,"Age 46, meets age requirement"
+APP-69137,METAL,induction,fail,No IND-METAL on record
+APP-69137,METAL,availability,pass,Best overlap 150 minutes (60 required)
+APP-52059,WOOD,area_open,pass,Area is open
+APP-52059,WOOD,age,pass,"Age 37, meets age requirement"
+APP-52059,WOOD,induction,fail,No IND-WOOD on record
+APP-52059,WOOD,availability,pass,Best overlap 150 minutes (60 required)
+APP-66886,METAL,area_open,pass,Area is open
+APP-66886,METAL,age,pass,"Age 22, meets age requirement"
+APP-66886,METAL,induction,fail,No IND-METAL on record
+APP-66886,METAL,availability,pass,Best overlap 120 minutes (60 required)
+APP-66886,PRINT3D,area_open,pass,Area is open
+APP-66886,PRINT3D,age,pass,"Age 22, meets age requirement"
+APP-66886,PRINT3D,induction,fail,No IND-PRINT on record
+APP-66886,PRINT3D,availability,pass,Best overlap 120 minutes (60 required)
+APP-60087,ELEC,area_open,pass,Area is open
+APP-60087,ELEC,age,pass,"Age 37, meets age requirement"
+APP-60087,ELEC,induction,fail,No IND-ELEC on record
+APP-60087,ELEC,availability,pass,Best overlap 120 minutes (60 required)
+APP-57681,ELEC,area_open,pass,Area is open
+APP-57681,ELEC,age,pass,"Age 34, meets age requirement"
+APP-57681,ELEC,induction,fail,No IND-ELEC on record
+APP-57681,ELEC,availability,pass,Best overlap 150 minutes (60 required)
+APP-83531,PRINT3D,area_open,pass,Area is open
+APP-83531,PRINT3D,age,pass,"Age 27, meets age requirement"
+APP-83531,PRINT3D,induction,fail,No IND-PRINT on record
+APP-83531,PRINT3D,availability,pass,Best overlap 90 minutes (60 required)
+APP-56378,ELEC,area_open,pass,Area is open
+APP-56378,ELEC,age,pass,"Age 48, meets age requirement"
+APP-56378,ELEC,induction,fail,No IND-ELEC on record
+APP-56378,ELEC,availability,pass,Best overlap 150 minutes (60 required)
+APP-11497,ELEC,area_open,pass,Area is open
+APP-11497,ELEC,age,pass,"Age 34, meets age requirement"
+APP-11497,ELEC,induction,fail,No IND-ELEC on record
+APP-11497,ELEC,availability,pass,Best overlap 90 minutes (60 required)
+APP-88973,TEXT,area_open,pass,Area is open
+APP-88973,TEXT,age,pass,"Age 51, meets age requirement"
+APP-88973,TEXT,induction,pass,IND-TEXT valid until 2027-11-01 (expiry day excluded)
+APP-88973,TEXT,availability,pass,Best overlap 90 minutes (60 required)
+APP-62005,PRINT3D,area_open,pass,Area is open
+APP-62005,PRINT3D,age,pass,"Age 20, meets age requirement"
+APP-62005,PRINT3D,induction,fail,No IND-PRINT on record
+APP-62005,PRINT3D,availability,pass,Best overlap 120 minutes (60 required)
+APP-84154,PRINT3D,area_open,pass,Area is open
+APP-84154,PRINT3D,age,pass,"Age 34, meets age requirement"
+APP-84154,PRINT3D,induction,fail,No IND-PRINT on record
+APP-84154,PRINT3D,availability,pass,Best overlap 60 minutes (60 required)
+APP-36701,ELEC,area_open,pass,Area is open
+APP-36701,ELEC,age,pass,"Age 33, meets age requirement"
+APP-36701,ELEC,induction,pass,IND-ELEC valid until 2027-10-05 (expiry day excluded)
+APP-36701,ELEC,availability,pass,Best overlap 120 minutes (60 required)
+APP-74638,PRINT3D,area_open,pass,Area is open
+APP-74638,PRINT3D,age,pass,"Age 44, meets age requirement"
+APP-74638,PRINT3D,induction,fail,No IND-PRINT on record
+APP-74638,PRINT3D,availability,pass,Best overlap 120 minutes (60 required)
+APP-67519,PRINT3D,area_open,pass,Area is open
+APP-67519,PRINT3D,age,pass,"Age 51, meets age requirement"
+APP-67519,PRINT3D,induction,pass,IND-PRINT valid until 2027-06-24 (expiry day excluded)
+APP-67519,PRINT3D,availability,pass,Best overlap 120 minutes (60 required)
+APP-67519,TEXT,area_open,pass,Area is open
+APP-67519,TEXT,age,pass,"Age 51, meets age requirement"
+APP-67519,TEXT,induction,fail,No IND-TEXT on record
+APP-67519,TEXT,availability,pass,Best overlap 90 minutes (60 required)
+APP-42171,WOOD,area_open,pass,Area is open
+APP-42171,WOOD,age,pass,"Age 48, meets age requirement"
+APP-42171,WOOD,induction,fail,No IND-WOOD on record
+APP-42171,WOOD,availability,pass,Best overlap 180 minutes (60 required)
+APP-76574,ELEC,area_open,pass,Area is open
+APP-76574,ELEC,age,pass,"Age 30, meets age requirement"
+APP-76574,ELEC,induction,pass,IND-ELEC valid until 2027-03-13 (expiry day excluded)
+APP-76574,ELEC,availability,pass,Best overlap 150 minutes (60 required)
+APP-28834,WOOD,area_open,pass,Area is open
+APP-28834,WOOD,age,pass,"Age 53, meets age requirement"
+APP-28834,WOOD,induction,pass,IND-WOOD valid until 2027-11-04 (expiry day excluded)
+APP-28834,WOOD,availability,pass,Best overlap 180 minutes (60 required)
+APP-58016,WOOD,area_open,pass,Area is open
+APP-58016,WOOD,age,pass,"Age 47, meets age requirement"
+APP-58016,WOOD,induction,pass,IND-WOOD valid until 2027-04-21 (expiry day excluded)
+APP-58016,WOOD,availability,pass,Best overlap 120 minutes (60 required)
+APP-30240,ELEC,area_open,pass,Area is open
+APP-30240,ELEC,age,pass,"Age 54, meets age requirement"
+APP-30240,ELEC,induction,fail,No IND-ELEC on record
+APP-30240,ELEC,availability,pass,Best overlap 90 minutes (60 required)
+APP-33860,PRINT3D,area_open,pass,Area is open
+APP-33860,PRINT3D,age,pass,"Age 54, meets age requirement"
+APP-33860,PRINT3D,induction,fail,No IND-PRINT on record
+APP-33860,PRINT3D,availability,pass,Best overlap 180 minutes (60 required)
+APP-80491,WOOD,area_open,pass,Area is open
+APP-80491,WOOD,age,pass,"Age 52, meets age requirement"
+APP-80491,WOOD,induction,pass,IND-WOOD valid until 2027-04-23 (expiry day excluded)
+APP-80491,WOOD,availability,pass,Best overlap 150 minutes (60 required)
+APP-23813,TEXT,area_open,pass,Area is open
+APP-23813,TEXT,age,pass,"Age 41, meets age requirement"
+APP-23813,TEXT,induction,fail,No IND-TEXT on record
+APP-23813,TEXT,availability,pass,Best overlap 150 minutes (60 required)
+APP-73296,ELEC,area_open,pass,Area is open
+APP-73296,ELEC,age,pass,"Age 23, meets age requirement"
+APP-73296,ELEC,induction,pass,IND-ELEC valid until 2027-03-19 (expiry day excluded)
+APP-73296,ELEC,availability,pass,Best overlap 120 minutes (60 required)
+APP-43745,ELEC,area_open,pass,Area is open
+APP-43745,ELEC,age,pass,"Age 32, meets age requirement"
+APP-43745,ELEC,induction,pass,IND-ELEC valid until 2027-07-01 (expiry day excluded)
+APP-43745,ELEC,availability,pass,Best overlap 180 minutes (60 required)
+APP-98719,PRINT3D,area_open,pass,Area is open
+APP-98719,PRINT3D,age,pass,"Age 40, meets age requirement"
+APP-98719,PRINT3D,induction,pass,IND-PRINT valid until 2027-05-06 (expiry day excluded)
+APP-98719,PRINT3D,availability,pass,Best overlap 90 minutes (60 required)
+APP-98719,WOOD,area_open,pass,Area is open
+APP-98719,WOOD,age,pass,"Age 40, meets age requirement"
+APP-98719,WOOD,induction,fail,No IND-WOOD on record
+APP-98719,WOOD,availability,pass,Best overlap 90 minutes (60 required)
+APP-33641,ELEC,area_open,pass,Area is open
+APP-33641,ELEC,age,pass,"Age 35, meets age requirement"
+APP-33641,ELEC,induction,fail,No IND-ELEC on record
+APP-33641,ELEC,availability,pass,Best overlap 120 minutes (60 required)
+APP-33641,ROBOTICS,area_open,fail,area_id not in areas.json
+APP-82732,ELEC,area_open,pass,Area is open
+APP-82732,ELEC,age,pass,"Age 23, meets age requirement"
+APP-82732,ELEC,induction,fail,No IND-ELEC on record
+APP-82732,ELEC,availability,pass,Best overlap 90 minutes (60 required)
+APP-33857,METAL,area_open,pass,Area is open
+APP-33857,METAL,age,pass,"Age 33, meets age requirement"
+APP-33857,METAL,induction,pass,IND-METAL valid until 2027-07-18 (expiry day excluded)
+APP-33857,METAL,availability,pass,Best overlap 120 minutes (60 required)
+APP-66664,METAL,area_open,pass,Area is open
+APP-66664,METAL,age,pass,"Age 41, meets age requirement"
+APP-66664,METAL,induction,fail,No IND-METAL on record
+APP-66664,METAL,availability,pass,Best overlap 180 minutes (60 required)
+APP-70417,WOOD,area_open,pass,Area is open
+APP-70417,WOOD,age,pass,"Age 17, named guardian on record"
+APP-70417,WOOD,induction,fail,No IND-WOOD on record
+APP-70417,WOOD,availability,pass,Best overlap 150 minutes (60 required)
+APP-67169,ELEC,area_open,pass,Area is open
+APP-67169,ELEC,age,pass,"Age 35, meets age requirement"
+APP-67169,ELEC,induction,fail,No IND-ELEC on record
+APP-67169,ELEC,availability,pass,Best overlap 150 minutes (60 required)
+APP-66903,ELEC,area_open,pass,Area is open
+APP-66903,ELEC,age,pass,"Age 40, meets age requirement"
+APP-66903,ELEC,induction,fail,No IND-ELEC on record
+APP-66903,ELEC,availability,pass,Best overlap 120 minutes (60 required)
+APP-66903,METAL,area_open,pass,Area is open
+APP-66903,METAL,age,pass,"Age 40, meets age requirement"
+APP-66903,METAL,induction,fail,No IND-METAL on record
+APP-66903,METAL,availability,pass,Best overlap 150 minutes (60 required)
+APP-65921,PRINT3D,area_open,pass,Area is open
+APP-65921,PRINT3D,age,pass,"Age 23, meets age requirement"
+APP-65921,PRINT3D,induction,fail,No IND-PRINT on record
+APP-65921,PRINT3D,availability,pass,Best overlap 120 minutes (60 required)
+APP-65921,TEXT,area_open,pass,Area is open
+APP-65921,TEXT,age,pass,"Age 23, meets age requirement"
+APP-65921,TEXT,induction,fail,No IND-TEXT on record
+APP-65921,TEXT,availability,pass,Best overlap 120 minutes (60 required)
+APP-85552,ELEC,area_open,pass,Area is open
+APP-85552,ELEC,age,pass,"Age 23, meets age requirement"
+APP-85552,ELEC,induction,fail,No IND-ELEC on record
+APP-85552,ELEC,availability,pass,Best overlap 150 minutes (60 required)
+APP-48805,ELEC,area_open,pass,Area is open
+APP-48805,ELEC,age,pass,"Age 35, meets age requirement"
+APP-48805,ELEC,induction,fail,No IND-ELEC on record
+APP-48805,ELEC,availability,unclear,Missing availability timezone
+APP-27448,METAL,area_open,pass,Area is open
+APP-27448,METAL,age,pass,"Age 43, meets age requirement"
+APP-27448,METAL,induction,fail,No IND-METAL on record
+APP-27448,METAL,availability,pass,Best overlap 150 minutes (60 required)
+APP-16126,ELEC,area_open,pass,Area is open
+APP-16126,ELEC,age,pass,"Age 44, meets age requirement"
+APP-16126,ELEC,induction,fail,No IND-ELEC on record
+APP-16126,ELEC,availability,pass,Best overlap 120 minutes (60 required)
+APP-18352,ELEC,area_open,pass,Area is open
+APP-18352,ELEC,age,pass,"Age 20, meets age requirement"
+APP-18352,ELEC,induction,fail,No IND-ELEC on record
+APP-18352,ELEC,availability,pass,Best overlap 180 minutes (60 required)
+APP-84400,WOOD,area_open,pass,Area is open
+APP-84400,WOOD,age,pass,"Age 21, meets age requirement"
+APP-84400,WOOD,induction,fail,No IND-WOOD on record
+APP-84400,WOOD,availability,pass,Best overlap 180 minutes (60 required)
+APP-96180,ELEC,area_open,pass,Area is open
+APP-96180,ELEC,age,pass,"Age 29, meets age requirement"
+APP-96180,ELEC,induction,pass,IND-ELEC valid until 2027-07-31 (expiry day excluded)
+APP-96180,ELEC,availability,pass,Best overlap 150 minutes (60 required)
+APP-45418,METAL,area_open,pass,Area is open
+APP-45418,METAL,age,pass,"Age 22, meets age requirement"
+APP-45418,METAL,induction,fail,No IND-METAL on record
+APP-45418,METAL,availability,pass,Best overlap 120 minutes (60 required)
+APP-52262,ELEC,area_open,pass,Area is open
+APP-52262,ELEC,age,pass,"Age 52, meets age requirement"
+APP-52262,ELEC,induction,pass,IND-ELEC valid until 2027-06-03 (expiry day excluded)
+APP-52262,ELEC,availability,pass,Best overlap 180 minutes (60 required)
+APP-70670,ELEC,area_open,pass,Area is open
+APP-70670,ELEC,age,pass,"Age 19, meets age requirement"
+APP-70670,ELEC,induction,pass,IND-ELEC valid until 2027-08-04 (expiry day excluded)
+APP-70670,ELEC,availability,pass,Best overlap 90 minutes (60 required)
+APP-24485,ELEC,area_open,pass,Area is open
+APP-24485,ELEC,age,pass,"Age 31, meets age requirement"
+APP-24485,ELEC,induction,fail,No IND-ELEC on record
+APP-24485,ELEC,availability,pass,Best overlap 180 minutes (60 required)
+APP-24485,WOOD,area_open,pass,Area is open
+APP-24485,WOOD,age,pass,"Age 31, meets age requirement"
+APP-24485,WOOD,induction,fail,No IND-WOOD on record
+APP-24485,WOOD,availability,pass,Best overlap 180 minutes (60 required)
+APP-26720,METAL,area_open,pass,Area is open
+APP-26720,METAL,age,pass,"Age 49, meets age requirement"
+APP-26720,METAL,induction,pass,IND-METAL valid until 2027-08-03 (expiry day excluded)
+APP-26720,METAL,availability,pass,Best overlap 120 minutes (60 required)
+APP-79759,ELEC,area_open,pass,Area is open
+APP-79759,ELEC,age,pass,"Age 55, meets age requirement"
+APP-79759,ELEC,induction,fail,No IND-ELEC on record
+APP-79759,ELEC,availability,pass,Best overlap 120 minutes (60 required)
+APP-36644,WOOD,area_open,pass,Area is open
+APP-36644,WOOD,age,pass,"Age 51, meets age requirement"
+APP-36644,WOOD,induction,fail,No IND-WOOD on record
+APP-36644,WOOD,availability,pass,Best overlap 150 minutes (60 required)
+APP-10522,METAL,area_open,pass,Area is open
+APP-10522,METAL,age,pass,"Age 19, meets age requirement"
+APP-10522,METAL,induction,fail,No IND-METAL on record
+APP-10522,METAL,availability,pass,Best overlap 120 minutes (60 required)
+APP-62677,PRINT3D,area_open,pass,Area is open
+APP-62677,PRINT3D,age,pass,"Age 15, named guardian on record"
+APP-62677,PRINT3D,induction,fail,No IND-PRINT on record
+APP-62677,PRINT3D,availability,pass,Best overlap 90 minutes (60 required)
+APP-48812,ELEC,area_open,pass,Area is open
+APP-48812,ELEC,age,pass,"Age 50, meets age requirement"
+APP-48812,ELEC,induction,fail,No IND-ELEC on record
+APP-48812,ELEC,availability,pass,Best overlap 90 minutes (60 required)
+APP-99362,PRINT3D,area_open,pass,Area is open
+APP-99362,PRINT3D,age,pass,"Age 47, meets age requirement"
+APP-99362,PRINT3D,induction,fail,No IND-PRINT on record
+APP-99362,PRINT3D,availability,pass,Best overlap 180 minutes (60 required)
+APP-97737,ELEC,area_open,pass,Area is open
+APP-97737,ELEC,age,pass,"Age 37, meets age requirement"
+APP-97737,ELEC,induction,fail,IND-ELEC expired on 2026-11-28 (expiry day excluded)
+APP-97737,ELEC,availability,pass,Best overlap 180 minutes (60 required)
+APP-32866,METAL,area_open,pass,Area is open
+APP-32866,METAL,age,pass,"Age 28, meets age requirement"
+APP-32866,METAL,induction,pass,IND-METAL valid until 2027-04-30 (expiry day excluded)
+APP-32866,METAL,availability,pass,Best overlap 150 minutes (60 required)
+APP-16140,ELEC,area_open,pass,Area is open
+APP-16140,ELEC,age,pass,"Age 33, meets age requirement"
+APP-16140,ELEC,induction,fail,No IND-ELEC on record
+APP-16140,ELEC,availability,pass,Best overlap 120 minutes (60 required)
+APP-80764,METAL,area_open,pass,Area is open
+APP-80764,METAL,age,pass,"Age 54, meets age requirement"
+APP-80764,METAL,induction,fail,No IND-METAL on record
+APP-80764,METAL,availability,pass,Best overlap 120 minutes (60 required)
+APP-37559,ELEC,area_open,pass,Area is open
+APP-37559,ELEC,age,pass,"Age 53, meets age requirement"
+APP-37559,ELEC,induction,pass,IND-ELEC valid until 2027-11-08 (expiry day excluded)
+APP-37559,ELEC,availability,pass,Best overlap 90 minutes (60 required)
+APP-59516,ELEC,area_open,pass,Area is open
+APP-59516,ELEC,age,pass,"Age 47, meets age requirement"
+APP-59516,ELEC,induction,pass,IND-ELEC valid until 2026-12-10 (expiry day excluded)
+APP-59516,ELEC,availability,pass,Best overlap 120 minutes (60 required)
+APP-73207,WOOD,area_open,pass,Area is open
+APP-73207,WOOD,age,pass,"Age 22, meets age requirement"
+APP-73207,WOOD,induction,fail,No IND-WOOD on record
+APP-73207,WOOD,availability,pass,Best overlap 180 minutes (60 required)
+APP-95184,WOOD,area_open,pass,Area is open
+APP-95184,WOOD,age,pass,"Age 22, meets age requirement"
+APP-95184,WOOD,induction,pass,IND-WOOD valid until 2027-05-25 (expiry day excluded)
+APP-95184,WOOD,availability,pass,Best overlap 180 minutes (60 required)
+APP-15314,ELEC,area_open,pass,Area is open
+APP-15314,ELEC,age,pass,"Age 21, meets age requirement"
+APP-15314,ELEC,induction,fail,No IND-ELEC on record
+APP-15314,ELEC,availability,pass,Best overlap 90 minutes (60 required)
+APP-41327,PRINT3D,area_open,pass,Area is open
+APP-41327,PRINT3D,age,pass,"Age 54, meets age requirement"
+APP-41327,PRINT3D,induction,fail,No IND-PRINT on record
+APP-41327,PRINT3D,availability,pass,Best overlap 180 minutes (60 required)
+APP-58709,ELEC,area_open,pass,Area is open
+APP-58709,ELEC,age,pass,"Age 22, meets age requirement"
+APP-58709,ELEC,induction,pass,IND-ELEC valid until 2027-07-13 (expiry day excluded)
+APP-58709,ELEC,availability,pass,Best overlap 90 minutes (60 required)
+APP-61534,WOOD,area_open,pass,Area is open
+APP-61534,WOOD,age,pass,"Age 42, meets age requirement"
+APP-61534,WOOD,induction,fail,No IND-WOOD on record
+APP-61534,WOOD,availability,pass,Best overlap 120 minutes (60 required)
+APP-72578,ELEC,area_open,pass,Area is open
+APP-72578,ELEC,age,pass,"Age 42, meets age requirement"
+APP-72578,ELEC,induction,fail,No IND-ELEC on record
+APP-72578,ELEC,availability,pass,Best overlap 120 minutes (60 required)
+APP-72578,METAL,area_open,pass,Area is open
+APP-72578,METAL,age,pass,"Age 42, meets age requirement"
+APP-72578,METAL,induction,fail,No IND-METAL on record
+APP-72578,METAL,availability,pass,Best overlap 120 minutes (60 required)
+APP-52206,TEXT,area_open,pass,Area is open
+APP-52206,TEXT,age,pass,"Age 25, meets age requirement"
+APP-52206,TEXT,induction,fail,No IND-TEXT on record
+APP-52206,TEXT,availability,pass,Best overlap 120 minutes (60 required)
+APP-69456,WOOD,area_open,pass,Area is open
+APP-69456,WOOD,age,pass,"Age 48, meets age requirement"
+APP-69456,WOOD,induction,fail,No IND-WOOD on record
+APP-69456,WOOD,availability,pass,Best overlap 60 minutes (60 required)
+APP-73351,METAL,area_open,pass,Area is open
+APP-73351,METAL,age,pass,"Age 32, meets age requirement"
+APP-73351,METAL,induction,fail,No IND-METAL on record
+APP-73351,METAL,availability,pass,Best overlap 60 minutes (60 required)
+APP-13296,METAL,area_open,pass,Area is open
+APP-13296,METAL,age,pass,"Age 46, meets age requirement"
+APP-13296,METAL,induction,pass,IND-METAL valid until 2027-03-31 (expiry day excluded)
+APP-13296,METAL,availability,pass,Best overlap 120 minutes (60 required)
+APP-13296,TEXT,area_open,pass,Area is open
+APP-13296,TEXT,age,pass,"Age 46, meets age requirement"
+APP-13296,TEXT,induction,fail,No IND-TEXT on record
+APP-13296,TEXT,availability,pass,Best overlap 180 minutes (60 required)
+APP-69611,PRINT3D,area_open,pass,Area is open
+APP-69611,PRINT3D,age,pass,"Age 27, meets age requirement"
+APP-69611,PRINT3D,induction,pass,IND-PRINT valid until 2027-03-24 (expiry day excluded)
+APP-69611,PRINT3D,availability,pass,Best overlap 180 minutes (60 required)
+APP-34826,ELEC,area_open,pass,Area is open
+APP-34826,ELEC,age,pass,"Age 30, meets age requirement"
+APP-34826,ELEC,induction,fail,No IND-ELEC on record
+APP-34826,ELEC,availability,pass,Best overlap 120 minutes (60 required)
+APP-62513,TEXT,area_open,pass,Area is open
+APP-62513,TEXT,age,pass,"Age 48, meets age requirement"
+APP-62513,TEXT,induction,fail,No IND-TEXT on record
+APP-62513,TEXT,availability,unclear,Missing availability timezone
+APP-58814,ELEC,area_open,pass,Area is open
+APP-58814,ELEC,age,pass,"Age 41, meets age requirement"
+APP-58814,ELEC,induction,pass,IND-ELEC valid until 2027-10-18 (expiry day excluded)
+APP-58814,ELEC,availability,pass,Best overlap 120 minutes (60 required)
+APP-58814,TEXT,area_open,pass,Area is open
+APP-58814,TEXT,age,pass,"Age 41, meets age requirement"
+APP-58814,TEXT,induction,fail,No IND-TEXT on record
+APP-58814,TEXT,availability,pass,Best overlap 90 minutes (60 required)
+APP-99248,ELEC,area_open,pass,Area is open
+APP-99248,ELEC,age,pass,"Age 38, meets age requirement"
+APP-99248,ELEC,induction,pass,IND-ELEC valid until 2027-04-03 (expiry day excluded)
+APP-99248,ELEC,availability,pass,Best overlap 120 minutes (60 required)
+APP-50106,ELEC,area_open,pass,Area is open
+APP-50106,ELEC,age,pass,"Age 44, meets age requirement"
+APP-50106,ELEC,induction,pass,IND-ELEC valid until 2027-07-24 (expiry day excluded)
+APP-50106,ELEC,availability,pass,Best overlap 90 minutes (60 required)
+APP-14215,PRINT3D,area_open,pass,Area is open
+APP-14215,PRINT3D,age,pass,"Age 52, meets age requirement"
+APP-14215,PRINT3D,induction,fail,No IND-PRINT on record
+APP-14215,PRINT3D,availability,pass,Best overlap 120 minutes (60 required)
+APP-20679,ELEC,area_open,pass,Area is open
+APP-20679,ELEC,age,pass,"Age 23, meets age requirement"
+APP-20679,ELEC,induction,fail,No IND-ELEC on record
+APP-20679,ELEC,availability,pass,Best overlap 150 minutes (60 required)
+APP-24484,ELEC,area_open,pass,Area is open
+APP-24484,ELEC,age,pass,"Age 29, meets age requirement"
+APP-24484,ELEC,induction,fail,No IND-ELEC on record
+APP-24484,ELEC,availability,pass,Best overlap 150 minutes (60 required)
+APP-99196,ELEC,area_open,pass,Area is open
+APP-99196,ELEC,age,pass,"Age 45, meets age requirement"
+APP-99196,ELEC,induction,fail,No IND-ELEC on record
+APP-99196,ELEC,availability,pass,Best overlap 90 minutes (60 required)
+APP-40355,ELEC,area_open,pass,Area is open
+APP-40355,ELEC,age,pass,"Age 30, meets age requirement"
+APP-40355,ELEC,induction,fail,No IND-ELEC on record
+APP-40355,ELEC,availability,pass,Best overlap 120 minutes (60 required)
+APP-23997,ELEC,area_open,pass,Area is open
+APP-23997,ELEC,age,pass,"Age 42, meets age requirement"
+APP-23997,ELEC,induction,fail,No IND-ELEC on record
+APP-23997,ELEC,availability,pass,Best overlap 90 minutes (60 required)
+APP-38182,ELEC,area_open,pass,Area is open
+APP-38182,ELEC,age,pass,"Age 46, meets age requirement"
+APP-38182,ELEC,induction,fail,No IND-ELEC on record
+APP-38182,ELEC,availability,pass,Best overlap 90 minutes (60 required)
+APP-38182,WOOD,area_open,pass,Area is open
+APP-38182,WOOD,age,pass,"Age 46, meets age requirement"
+APP-38182,WOOD,induction,fail,No IND-WOOD on record
+APP-38182,WOOD,availability,pass,Best overlap 150 minutes (60 required)
+APP-39715,ELEC,area_open,pass,Area is open
+APP-39715,ELEC,age,pass,"Age 40, meets age requirement"
+APP-39715,ELEC,induction,fail,No IND-ELEC on record
+APP-39715,ELEC,availability,pass,Best overlap 180 minutes (60 required)
+APP-95288,ELEC,area_open,pass,Area is open
+APP-95288,ELEC,age,pass,"Age 42, meets age requirement"
+APP-95288,ELEC,induction,pass,IND-ELEC valid until 2027-08-11 (expiry day excluded)
+APP-95288,ELEC,availability,pass,Best overlap 90 minutes (60 required)
+APP-15574,PRINT3D,area_open,pass,Area is open
+APP-15574,PRINT3D,age,pass,"Age 48, meets age requirement"
+APP-15574,PRINT3D,induction,fail,No IND-PRINT on record
+APP-15574,PRINT3D,availability,pass,Best overlap 180 minutes (60 required)
+APP-15574,WOOD,area_open,pass,Area is open
+APP-15574,WOOD,age,pass,"Age 48, meets age requirement"
+APP-15574,WOOD,induction,pass,IND-WOOD valid until 2027-06-23 (expiry day excluded)
+APP-15574,WOOD,availability,pass,Best overlap 120 minutes (60 required)
+APP-96792,ELEC,area_open,pass,Area is open
+APP-96792,ELEC,age,pass,"Age 32, meets age requirement"
+APP-96792,ELEC,induction,pass,IND-ELEC valid until 2027-11-07 (expiry day excluded)
+APP-96792,ELEC,availability,pass,Best overlap 120 minutes (60 required)
+APP-55139,PRINT3D,area_open,pass,Area is open
+APP-55139,PRINT3D,age,pass,"Age 34, meets age requirement"
+APP-55139,PRINT3D,induction,fail,No IND-PRINT on record
+APP-55139,PRINT3D,availability,pass,Best overlap 180 minutes (60 required)
+APP-55139,WOOD,area_open,pass,Area is open
+APP-55139,WOOD,age,pass,"Age 34, meets age requirement"
+APP-55139,WOOD,induction,fail,No IND-WOOD on record
+APP-55139,WOOD,availability,pass,Best overlap 180 minutes (60 required)
+APP-92177,METAL,area_open,pass,Area is open
+APP-92177,METAL,age,pass,"Age 24, meets age requirement"
+APP-92177,METAL,induction,fail,No IND-METAL on record
+APP-92177,METAL,availability,pass,Best overlap 150 minutes (60 required)
+APP-92177,TEXT,area_open,pass,Area is open
+APP-92177,TEXT,age,pass,"Age 24, meets age requirement"
+APP-92177,TEXT,induction,pass,IND-TEXT valid until 2027-11-08 (expiry day excluded)
+APP-92177,TEXT,availability,pass,Best overlap 180 minutes (60 required)
+APP-83491,PRINT3D,area_open,pass,Area is open
+APP-83491,PRINT3D,age,pass,"Age 50, meets age requirement"
+APP-83491,PRINT3D,induction,pass,IND-PRINT valid until 2027-02-03 (expiry day excluded)
+APP-83491,PRINT3D,availability,pass,Best overlap 180 minutes (60 required)
+APP-89201,ELEC,area_open,pass,Area is open
+APP-89201,ELEC,age,pass,"Age 49, meets age requirement"
+APP-89201,ELEC,induction,fail,No IND-ELEC on record
+APP-89201,ELEC,availability,pass,Best overlap 120 minutes (60 required)
+APP-59520,METAL,area_open,pass,Area is open
+APP-59520,METAL,age,pass,"Age 37, meets age requirement"
+APP-59520,METAL,induction,fail,No IND-METAL on record
+APP-59520,METAL,availability,pass,Best overlap 180 minutes (60 required)
+APP-59520,PRINT3D,area_open,pass,Area is open
+APP-59520,PRINT3D,age,pass,"Age 37, meets age requirement"
+APP-59520,PRINT3D,induction,fail,No IND-PRINT on record
+APP-59520,PRINT3D,availability,pass,Best overlap 90 minutes (60 required)
+APP-66855,ELEC,area_open,pass,Area is open
+APP-66855,ELEC,age,pass,"Age 19, meets age requirement"
+APP-66855,ELEC,induction,pass,IND-ELEC valid until 2027-01-08 (expiry day excluded)
+APP-66855,ELEC,availability,pass,Best overlap 180 minutes (60 required)
+APP-46201,TEXT,area_open,pass,Area is open
+APP-46201,TEXT,age,pass,"Age 45, meets age requirement"
+APP-46201,TEXT,induction,fail,No IND-TEXT on record
+APP-46201,TEXT,availability,pass,Best overlap 180 minutes (60 required)
+APP-82705,TEXT,area_open,pass,Area is open
+APP-82705,TEXT,age,pass,"Age 47, meets age requirement"
+APP-82705,TEXT,induction,fail,No IND-TEXT on record
+APP-82705,TEXT,availability,pass,Best overlap 120 minutes (60 required)
+APP-29769,TEXT,area_open,pass,Area is open
+APP-29769,TEXT,age,pass,"Age 36, meets age requirement"
+APP-29769,TEXT,induction,fail,No IND-TEXT on record
+APP-29769,TEXT,availability,pass,Best overlap 90 minutes (60 required)
+APP-99048,PRINT3D,area_open,pass,Area is open
+APP-99048,PRINT3D,age,pass,"Age 21, meets age requirement"
+APP-99048,PRINT3D,induction,fail,No IND-PRINT on record
+APP-99048,PRINT3D,availability,pass,Best overlap 150 minutes (60 required)
+APP-99048,WOOD,area_open,pass,Area is open
+APP-99048,WOOD,age,pass,"Age 21, meets age requirement"
+APP-99048,WOOD,induction,fail,No IND-WOOD on record
+APP-99048,WOOD,availability,pass,Best overlap 120 minutes (60 required)
+APP-52161,ELEC,area_open,pass,Area is open
+APP-52161,ELEC,age,pass,"Age 20, meets age requirement"
+APP-52161,ELEC,induction,fail,No IND-ELEC on record
+APP-52161,ELEC,availability,pass,Best overlap 120 minutes (60 required)
+APP-52161,TEXT,area_open,pass,Area is open
+APP-52161,TEXT,age,pass,"Age 20, meets age requirement"
+APP-52161,TEXT,induction,pass,IND-TEXT valid until 2027-08-15 (expiry day excluded)
+APP-52161,TEXT,availability,pass,Best overlap 150 minutes (60 required)
+APP-62259,ELEC,area_open,pass,Area is open
+APP-62259,ELEC,age,pass,"Age 45, meets age requirement"
+APP-62259,ELEC,induction,fail,No IND-ELEC on record
+APP-62259,ELEC,availability,pass,Best overlap 120 minutes (60 required)
+APP-62259,TEXT,area_open,pass,Area is open
+APP-62259,TEXT,age,pass,"Age 45, meets age requirement"
+APP-62259,TEXT,induction,pass,IND-TEXT valid until 2027-03-18 (expiry day excluded)
+APP-62259,TEXT,availability,pass,Best overlap 180 minutes (60 required)
+APP-30954,ELEC,area_open,pass,Area is open
+APP-30954,ELEC,age,pass,"Age 23, meets age requirement"
+APP-30954,ELEC,induction,pass,IND-ELEC valid until 2027-05-27 (expiry day excluded)
+APP-30954,ELEC,availability,pass,Best overlap 150 minutes (60 required)
+APP-10908,TEXT,area_open,pass,Area is open
+APP-10908,TEXT,age,pass,"Age 21, meets age requirement"
+APP-10908,TEXT,induction,fail,No IND-TEXT on record
+APP-10908,TEXT,availability,pass,Best overlap 120 minutes (60 required)
+APP-32812,PRINT3D,area_open,pass,Area is open
+APP-32812,PRINT3D,age,pass,"Age 37, meets age requirement"
+APP-32812,PRINT3D,induction,fail,No IND-PRINT on record
+APP-32812,PRINT3D,availability,fail,Best overlap 0 minutes (60 required)
+APP-73851,TEXT,area_open,pass,Area is open
+APP-73851,TEXT,age,pass,"Age 31, meets age requirement"
+APP-73851,TEXT,induction,fail,No IND-TEXT on record
+APP-73851,TEXT,availability,pass,Best overlap 180 minutes (60 required)
+APP-91732,ELEC,area_open,pass,Area is open
+APP-91732,ELEC,age,pass,"Age 27, meets age requirement"
+APP-91732,ELEC,induction,fail,No IND-ELEC on record
+APP-91732,ELEC,availability,pass,Best overlap 150 minutes (60 required)
+APP-91732,WOOD,area_open,pass,Area is open
+APP-91732,WOOD,age,pass,"Age 27, meets age requirement"
+APP-91732,WOOD,induction,pass,IND-WOOD valid until 2027-08-20 (expiry day excluded)
+APP-91732,WOOD,availability,pass,Best overlap 120 minutes (60 required)
+APP-52397,ELEC,area_open,pass,Area is open
+APP-52397,ELEC,age,pass,"Age 35, meets age requirement"
+APP-52397,ELEC,induction,fail,No IND-ELEC on record
+APP-52397,ELEC,availability,pass,Best overlap 150 minutes (60 required)
+APP-53833,ELEC,area_open,pass,Area is open
+APP-53833,ELEC,age,pass,"Age 32, meets age requirement"
+APP-53833,ELEC,induction,fail,No IND-ELEC on record
+APP-53833,ELEC,availability,pass,Best overlap 150 minutes (60 required)
+APP-15030,ELEC,area_open,pass,Area is open
+APP-15030,ELEC,age,pass,"Age 39, meets age requirement"
+APP-15030,ELEC,induction,fail,No IND-ELEC on record
+APP-15030,ELEC,availability,pass,Best overlap 60 minutes (60 required)
+APP-15030,WOOD,area_open,pass,Area is open
+APP-15030,WOOD,age,pass,"Age 39, meets age requirement"
+APP-15030,WOOD,induction,pass,IND-WOOD valid until 2027-05-13 (expiry day excluded)
+APP-15030,WOOD,availability,pass,Best overlap 150 minutes (60 required)
+APP-61010,ELEC,area_open,pass,Area is open
+APP-61010,ELEC,age,pass,"Age 40, meets age requirement"
+APP-61010,ELEC,induction,fail,No IND-ELEC on record
+APP-61010,ELEC,availability,pass,Best overlap 150 minutes (60 required)
+APP-56644,ELEC,area_open,pass,Area is open
+APP-56644,ELEC,age,pass,"Age 43, meets age requirement"
+APP-56644,ELEC,induction,fail,No IND-ELEC on record
+APP-56644,ELEC,availability,pass,Best overlap 180 minutes (60 required)
+APP-34913,WOOD,area_open,pass,Area is open
+APP-34913,WOOD,age,pass,"Age 29, meets age requirement"
+APP-34913,WOOD,induction,fail,No IND-WOOD on record
+APP-34913,WOOD,availability,pass,Best overlap 120 minutes (60 required)
+APP-89734,ELEC,area_open,pass,Area is open
+APP-89734,ELEC,age,pass,"Age 26, meets age requirement"
+APP-89734,ELEC,induction,pass,IND-ELEC valid until 2027-07-02 (expiry day excluded)
+APP-89734,ELEC,availability,pass,Best overlap 180 minutes (60 required)
+APP-25710,WOOD,area_open,pass,Area is open
+APP-25710,WOOD,age,pass,"Age 41, meets age requirement"
+APP-25710,WOOD,induction,fail,No IND-WOOD on record
+APP-25710,WOOD,availability,pass,Best overlap 180 minutes (60 required)
+APP-16687,ELEC,area_open,pass,Area is open
+APP-16687,ELEC,age,pass,"Age 54, meets age requirement"
+APP-16687,ELEC,induction,fail,No IND-ELEC on record
+APP-16687,ELEC,availability,pass,Best overlap 150 minutes (60 required)
+APP-27607,ELEC,area_open,pass,Area is open
+APP-27607,ELEC,age,pass,"Age 35, meets age requirement"
+APP-27607,ELEC,induction,fail,No IND-ELEC on record
+APP-27607,ELEC,availability,pass,Best overlap 180 minutes (60 required)
+APP-89616,LASER,area_open,fail,Area status is closed
+APP-65373,ELEC,area_open,pass,Area is open
+APP-65373,ELEC,age,pass,"Age 32, meets age requirement"
+APP-65373,ELEC,induction,fail,No IND-ELEC on record
+APP-65373,ELEC,availability,pass,Best overlap 150 minutes (60 required)
+APP-45161,WOOD,area_open,pass,Area is open
+APP-45161,WOOD,age,pass,"Age 49, meets age requirement"
+APP-45161,WOOD,induction,fail,No IND-WOOD on record
+APP-45161,WOOD,availability,pass,Best overlap 180 minutes (60 required)
+APP-59991,ELEC,area_open,pass,Area is open
+APP-59991,ELEC,age,pass,"Age 50, meets age requirement"
+APP-59991,ELEC,induction,pass,IND-ELEC valid until 2027-08-19 (expiry day excluded)
+APP-59991,ELEC,availability,pass,Best overlap 180 minutes (60 required)
+APP-77995,ELEC,area_open,pass,Area is open
+APP-77995,ELEC,age,pass,"Age 42, meets age requirement"
+APP-77995,ELEC,induction,fail,No IND-ELEC on record
+APP-77995,ELEC,availability,pass,Best overlap 120 minutes (60 required)
+APP-39691,TEXT,area_open,pass,Area is open
+APP-39691,TEXT,age,pass,"Age 36, meets age requirement"
+APP-39691,TEXT,induction,pass,IND-TEXT valid until 2027-06-16 (expiry day excluded)
+APP-39691,TEXT,availability,pass,Best overlap 150 minutes (60 required)
+APP-62653,ELEC,area_open,pass,Area is open
+APP-62653,ELEC,age,pass,"Age 52, meets age requirement"
+APP-62653,ELEC,induction,pass,IND-ELEC valid until 2027-06-24 (expiry day excluded)
+APP-62653,ELEC,availability,pass,Best overlap 120 minutes (60 required)
+APP-41164,TEXT,area_open,pass,Area is open
+APP-41164,TEXT,age,pass,"Age 44, meets age requirement"
+APP-41164,TEXT,induction,fail,No IND-TEXT on record
+APP-41164,TEXT,availability,pass,Best overlap 90 minutes (60 required)
+APP-40318,TEXT,area_open,pass,Area is open
+APP-40318,TEXT,age,pass,"Age 31, meets age requirement"
+APP-40318,TEXT,induction,fail,No IND-TEXT on record
+APP-40318,TEXT,availability,pass,Best overlap 120 minutes (60 required)
+APP-66319,ELEC,area_open,pass,Area is open
+APP-66319,ELEC,age,pass,"Age 24, meets age requirement"
+APP-66319,ELEC,induction,pass,IND-ELEC valid until 2027-10-06 (expiry day excluded)
+APP-66319,ELEC,availability,pass,Best overlap 180 minutes (60 required)
+APP-27262,ELEC,area_open,pass,Area is open
+APP-27262,ELEC,age,pass,"Age 45, meets age requirement"
+APP-27262,ELEC,induction,fail,No IND-ELEC on record
+APP-27262,ELEC,availability,pass,Best overlap 180 minutes (60 required)
+APP-92817,ELEC,area_open,pass,Area is open
+APP-92817,ELEC,age,pass,"Age 13, named guardian on record"
+APP-92817,ELEC,induction,fail,No IND-ELEC on record
+APP-92817,ELEC,availability,pass,Best overlap 120 minutes (60 required)
+APP-50133,METAL,area_open,pass,Area is open
+APP-50133,METAL,age,pass,"Age 51, meets age requirement"
+APP-50133,METAL,induction,pass,IND-METAL valid until 2027-07-10 (expiry day excluded)
+APP-50133,METAL,availability,pass,Best overlap 120 minutes (60 required)
+APP-15180,PRINT3D,area_open,pass,Area is open
+APP-15180,PRINT3D,age,pass,"Age 22, meets age requirement"
+APP-15180,PRINT3D,induction,fail,No IND-PRINT on record
+APP-15180,PRINT3D,availability,pass,Best overlap 120 minutes (60 required)
+APP-84327,ELEC,area_open,pass,Area is open
+APP-84327,ELEC,age,pass,"Age 23, meets age requirement"
+APP-84327,ELEC,induction,fail,No IND-ELEC on record
+APP-84327,ELEC,availability,pass,Best overlap 60 minutes (60 required)
+APP-84327,METAL,area_open,pass,Area is open
+APP-84327,METAL,age,pass,"Age 23, meets age requirement"
+APP-84327,METAL,induction,fail,No IND-METAL on record
+APP-84327,METAL,availability,pass,Best overlap 90 minutes (60 required)
+APP-63923,ELEC,area_open,pass,Area is open
+APP-63923,ELEC,age,pass,"Age 25, meets age requirement"
+APP-63923,ELEC,induction,fail,No IND-ELEC on record
+APP-63923,ELEC,availability,pass,Best overlap 150 minutes (60 required)
+APP-30327,ELEC,area_open,pass,Area is open
+APP-30327,ELEC,age,pass,"Age 46, meets age requirement"
+APP-30327,ELEC,induction,fail,No IND-ELEC on record
+APP-30327,ELEC,availability,pass,Best overlap 60 minutes (60 required)
+APP-30327,WOOD,area_open,pass,Area is open
+APP-30327,WOOD,age,pass,"Age 46, meets age requirement"
+APP-30327,WOOD,induction,fail,No IND-WOOD on record
+APP-30327,WOOD,availability,pass,Best overlap 120 minutes (60 required)
+APP-65488,ELEC,area_open,pass,Area is open
+APP-65488,ELEC,age,pass,"Age 53, meets age requirement"
+APP-65488,ELEC,induction,fail,No IND-ELEC on record
+APP-65488,ELEC,availability,pass,Best overlap 150 minutes (60 required)
+APP-19292,METAL,area_open,pass,Area is open
+APP-19292,METAL,age,pass,"Age 47, meets age requirement"
+APP-19292,METAL,induction,fail,No IND-METAL on record
+APP-19292,METAL,availability,pass,Best overlap 150 minutes (60 required)
+APP-87068,ELEC,area_open,pass,Area is open
+APP-87068,ELEC,age,pass,"Age 47, meets age requirement"
+APP-87068,ELEC,induction,pass,IND-ELEC valid until 2027-10-07 (expiry day excluded)
+APP-87068,ELEC,availability,pass,Best overlap 150 minutes (60 required)
+APP-55600,TEXT,area_open,pass,Area is open
+APP-55600,TEXT,age,pass,"Age 47, meets age requirement"
+APP-55600,TEXT,induction,fail,No IND-TEXT on record
+APP-55600,TEXT,availability,pass,Best overlap 150 minutes (60 required)
+APP-55600,WOOD,area_open,pass,Area is open
+APP-55600,WOOD,age,pass,"Age 47, meets age requirement"
+APP-55600,WOOD,induction,fail,No IND-WOOD on record
+APP-55600,WOOD,availability,pass,Best overlap 150 minutes (60 required)
+APP-65114,ELEC,area_open,pass,Area is open
+APP-65114,ELEC,age,pass,"Age 54, meets age requirement"
+APP-65114,ELEC,induction,fail,No IND-ELEC on record
+APP-65114,ELEC,availability,pass,Best overlap 120 minutes (60 required)
+APP-19795,ELEC,area_open,pass,Area is open
+APP-19795,ELEC,age,pass,"Age 46, meets age requirement"
+APP-19795,ELEC,induction,fail,No IND-ELEC on record
+APP-19795,ELEC,availability,pass,Best overlap 90 minutes (60 required)
+APP-35292,ELEC,area_open,pass,Area is open
+APP-35292,ELEC,age,pass,"Age 20, meets age requirement"
+APP-35292,ELEC,induction,fail,No IND-ELEC on record
+APP-35292,ELEC,availability,pass,Best overlap 60 minutes (60 required)
+APP-35292,METAL,area_open,pass,Area is open
+APP-35292,METAL,age,pass,"Age 20, meets age requirement"
+APP-35292,METAL,induction,fail,No IND-METAL on record
+APP-35292,METAL,availability,pass,Best overlap 60 minutes (60 required)
+APP-54435,METAL,area_open,pass,Area is open
+APP-54435,METAL,age,pass,"Age 47, meets age requirement"
+APP-54435,METAL,induction,fail,No IND-METAL on record
+APP-54435,METAL,availability,pass,Best overlap 180 minutes (60 required)
+APP-96233,ELEC,area_open,pass,Area is open
+APP-96233,ELEC,age,pass,"Age 50, meets age requirement"
+APP-96233,ELEC,induction,fail,No IND-ELEC on record
+APP-96233,ELEC,availability,pass,Best overlap 150 minutes (60 required)
+APP-16273,ELEC,area_open,pass,Area is open
+APP-16273,ELEC,age,pass,"Age 51, meets age requirement"
+APP-16273,ELEC,induction,fail,No IND-ELEC on record
+APP-16273,ELEC,availability,pass,Best overlap 120 minutes (60 required)
+APP-60622,METAL,area_open,pass,Area is open
+APP-60622,METAL,age,pass,"Age 24, meets age requirement"
+APP-60622,METAL,induction,fail,No IND-METAL on record
+APP-60622,METAL,availability,pass,Best overlap 120 minutes (60 required)
+APP-90261,ELEC,area_open,pass,Area is open
+APP-90261,ELEC,age,pass,"Age 53, meets age requirement"
+APP-90261,ELEC,induction,fail,No IND-ELEC on record
+APP-90261,ELEC,availability,pass,Best overlap 120 minutes (60 required)
+APP-86729,WOOD,area_open,pass,Area is open
+APP-86729,WOOD,age,fail,"Age 17, needs named guardian"
+APP-86729,WOOD,induction,pass,IND-WOOD valid until 2027-02-18 (expiry day excluded)
+APP-86729,WOOD,availability,pass,Best overlap 150 minutes (60 required)
+APP-81625,ELEC,area_open,pass,Area is open
+APP-81625,ELEC,age,pass,"Age 54, meets age requirement"
+APP-81625,ELEC,induction,pass,IND-ELEC valid until 2027-09-28 (expiry day excluded)
+APP-81625,ELEC,availability,pass,Best overlap 180 minutes (60 required)
+APP-81625,WOOD,area_open,pass,Area is open
+APP-81625,WOOD,age,pass,"Age 54, meets age requirement"
+APP-81625,WOOD,induction,fail,No IND-WOOD on record
+APP-81625,WOOD,availability,pass,Best overlap 120 minutes (60 required)
+APP-49153,ELEC,area_open,pass,Area is open
+APP-49153,ELEC,age,pass,"Age 45, meets age requirement"
+APP-49153,ELEC,induction,fail,No IND-ELEC on record
+APP-49153,ELEC,availability,pass,Best overlap 120 minutes (60 required)
+APP-59875,PRINT3D,area_open,pass,Area is open
+APP-59875,PRINT3D,age,pass,"Age 45, meets age requirement"
+APP-59875,PRINT3D,induction,fail,No IND-PRINT on record
+APP-59875,PRINT3D,availability,pass,Best overlap 150 minutes (60 required)
+APP-59875,WOOD,area_open,pass,Area is open
+APP-59875,WOOD,age,pass,"Age 45, meets age requirement"
+APP-59875,WOOD,induction,fail,No IND-WOOD on record
+APP-59875,WOOD,availability,pass,Best overlap 150 minutes (60 required)
+APP-68760,ELEC,area_open,pass,Area is open
+APP-68760,ELEC,age,pass,"Age 52, meets age requirement"
+APP-68760,ELEC,induction,pass,IND-ELEC valid until 2027-05-07 (expiry day excluded)
+APP-68760,ELEC,availability,pass,Best overlap 120 minutes (60 required)
+APP-68760,PRINT3D,area_open,pass,Area is open
+APP-68760,PRINT3D,age,pass,"Age 52, meets age requirement"
+APP-68760,PRINT3D,induction,pass,IND-PRINT valid until 2027-11-02 (expiry day excluded)
+APP-68760,PRINT3D,availability,pass,Best overlap 180 minutes (60 required)
+APP-42211,PRINT3D,area_open,pass,Area is open
+APP-42211,PRINT3D,age,pass,"Age 43, meets age requirement"
+APP-42211,PRINT3D,induction,fail,No IND-PRINT on record
+APP-42211,PRINT3D,availability,pass,Best overlap 150 minutes (60 required)
+APP-76261,ELEC,area_open,pass,Area is open
+APP-76261,ELEC,age,pass,"Age 43, meets age requirement"
+APP-76261,ELEC,induction,fail,No IND-ELEC on record
+APP-76261,ELEC,availability,pass,Best overlap 150 minutes (60 required)
+APP-55149,TEXT,area_open,pass,Area is open
+APP-55149,TEXT,age,pass,"Age 52, meets age requirement"
+APP-55149,TEXT,induction,fail,No IND-TEXT on record
+APP-55149,TEXT,availability,pass,Best overlap 120 minutes (60 required)
+APP-71737,ELEC,area_open,pass,Area is open
+APP-71737,ELEC,age,pass,"Age 30, meets age requirement"
+APP-71737,ELEC,induction,fail,No IND-ELEC on record
+APP-71737,ELEC,availability,pass,Best overlap 120 minutes (60 required)
+APP-13921,WOOD,area_open,pass,Area is open
+APP-13921,WOOD,age,pass,"Age 44, meets age requirement"
+APP-13921,WOOD,induction,fail,No IND-WOOD on record
+APP-13921,WOOD,availability,pass,Best overlap 150 minutes (60 required)
+APP-96104,WOOD,area_open,pass,Area is open
+APP-96104,WOOD,age,pass,"Age 31, meets age requirement"
+APP-96104,WOOD,induction,pass,IND-WOOD valid until 2027-11-03 (expiry day excluded)
+APP-96104,WOOD,availability,pass,Best overlap 120 minutes (60 required)
+APP-52200,METAL,area_open,pass,Area is open
+APP-52200,METAL,age,pass,"Age 28, meets age requirement"
+APP-52200,METAL,induction,fail,No IND-METAL on record
+APP-52200,METAL,availability,pass,Best overlap 60 minutes (60 required)
+APP-91888,ELEC,area_open,pass,Area is open
+APP-91888,ELEC,age,pass,"Age 48, meets age requirement"
+APP-91888,ELEC,induction,fail,No IND-ELEC on record
+APP-91888,ELEC,availability,pass,Best overlap 150 minutes (60 required)
+APP-91888,METAL,area_open,pass,Area is open
+APP-91888,METAL,age,pass,"Age 48, meets age requirement"
+APP-91888,METAL,induction,fail,No IND-METAL on record
+APP-91888,METAL,availability,pass,Best overlap 120 minutes (60 required)
+APP-98754,ELEC,area_open,pass,Area is open
+APP-98754,ELEC,age,pass,"Age 41, meets age requirement"
+APP-98754,ELEC,induction,fail,No IND-ELEC on record
+APP-98754,ELEC,availability,pass,Best overlap 120 minutes (60 required)
+APP-86459,METAL,area_open,pass,Area is open
+APP-86459,METAL,age,pass,"Age 29, meets age requirement"
+APP-86459,METAL,induction,fail,No IND-METAL on record
+APP-86459,METAL,availability,pass,Best overlap 120 minutes (60 required)
+APP-14580,TEXT,area_open,pass,Area is open
+APP-14580,TEXT,age,pass,"Age 45, meets age requirement"
+APP-14580,TEXT,induction,fail,No IND-TEXT on record
+APP-14580,TEXT,availability,unclear,End time must be after start time
+APP-24305,ELEC,area_open,pass,Area is open
+APP-24305,ELEC,age,pass,"Age 36, meets age requirement"
+APP-24305,ELEC,induction,fail,No IND-ELEC on record
+APP-24305,ELEC,availability,pass,Best overlap 120 minutes (60 required)
+APP-43448,METAL,area_open,pass,Area is open
+APP-43448,METAL,age,pass,"Age 33, meets age requirement"
+APP-43448,METAL,induction,fail,No IND-METAL on record
+APP-43448,METAL,availability,pass,Best overlap 150 minutes (60 required)
+APP-29403,PRINT3D,area_open,pass,Area is open
+APP-29403,PRINT3D,age,pass,"Age 26, meets age requirement"
+APP-29403,PRINT3D,induction,fail,No IND-PRINT on record
+APP-29403,PRINT3D,availability,pass,Best overlap 180 minutes (60 required)
+APP-73741,ELEC,area_open,pass,Area is open
+APP-73741,ELEC,age,pass,"Age 48, meets age requirement"
+APP-73741,ELEC,induction,fail,No IND-ELEC on record
+APP-73741,ELEC,availability,pass,Best overlap 180 minutes (60 required)
+APP-99001,PRINT3D,area_open,pass,Area is open
+APP-99001,PRINT3D,age,pass,"Age 44, meets age requirement"
+APP-99001,PRINT3D,induction,fail,No IND-PRINT on record
+APP-99001,PRINT3D,availability,pass,Best overlap 120 minutes (60 required)
+APP-90006,WOOD,area_open,pass,Area is open
+APP-90006,WOOD,age,pass,"Age 47, meets age requirement"
+APP-90006,WOOD,induction,pass,IND-WOOD valid until 2027-03-11 (expiry day excluded)
+APP-90006,WOOD,availability,pass,Best overlap 120 minutes (60 required)
+APP-38934,PRINT3D,area_open,pass,Area is open
+APP-38934,PRINT3D,age,pass,"Age 51, meets age requirement"
+APP-38934,PRINT3D,induction,fail,No IND-PRINT on record
+APP-38934,PRINT3D,availability,pass,Best overlap 90 minutes (60 required)
+APP-14506,METAL,area_open,pass,Area is open
+APP-14506,METAL,age,pass,"Age 38, meets age requirement"
+APP-14506,METAL,induction,fail,No IND-METAL on record
+APP-14506,METAL,availability,pass,Best overlap 120 minutes (60 required)
+APP-14506,TEXT,area_open,pass,Area is open
+APP-14506,TEXT,age,pass,"Age 38, meets age requirement"
+APP-14506,TEXT,induction,fail,No IND-TEXT on record
+APP-14506,TEXT,availability,pass,Best overlap 120 minutes (60 required)
+APP-36771,TEXT,area_open,pass,Area is open
+APP-36771,TEXT,age,pass,"Age 37, meets age requirement"
+APP-36771,TEXT,induction,pass,IND-TEXT valid until 2027-08-13 (expiry day excluded)
+APP-36771,TEXT,availability,pass,Best overlap 150 minutes (60 required)
+APP-36771,WOOD,area_open,pass,Area is open
+APP-36771,WOOD,age,pass,"Age 37, meets age requirement"
+APP-36771,WOOD,induction,fail,No IND-WOOD on record
+APP-36771,WOOD,availability,pass,Best overlap 150 minutes (60 required)
+APP-50390,ELEC,area_open,pass,Area is open
+APP-50390,ELEC,age,pass,"Age 29, meets age requirement"
+APP-50390,ELEC,induction,pass,IND-ELEC valid until 2027-06-03 (expiry day excluded)
+APP-50390,ELEC,availability,pass,Best overlap 120 minutes (60 required)
+APP-50390,TEXT,area_open,pass,Area is open
+APP-50390,TEXT,age,pass,"Age 29, meets age requirement"
+APP-50390,TEXT,induction,fail,No IND-TEXT on record
+APP-50390,TEXT,availability,pass,Best overlap 150 minutes (60 required)
+APP-12325,WOOD,area_open,pass,Area is open
+APP-12325,WOOD,age,fail,"Age 14, below minimum of 16"
+APP-12325,WOOD,induction,fail,No IND-WOOD on record
+APP-12325,WOOD,availability,pass,Best overlap 120 minutes (60 required)
+APP-43224,ELEC,area_open,pass,Area is open
+APP-43224,ELEC,age,pass,"Age 49, meets age requirement"
+APP-43224,ELEC,induction,fail,No IND-ELEC on record
+APP-43224,ELEC,availability,pass,Best overlap 150 minutes (60 required)
+APP-44419,ELEC,area_open,pass,Area is open
+APP-44419,ELEC,age,pass,"Age 47, meets age requirement"
+APP-44419,ELEC,induction,pass,IND-ELEC valid until 2027-05-21 (expiry day excluded)
+APP-44419,ELEC,availability,pass,Best overlap 150 minutes (60 required)
+APP-25065,TEXT,area_open,pass,Area is open
+APP-25065,TEXT,age,pass,"Age 47, meets age requirement"
+APP-25065,TEXT,induction,fail,No IND-TEXT on record
+APP-25065,TEXT,availability,pass,Best overlap 150 minutes (60 required)
+APP-97163,WOOD,area_open,pass,Area is open
+APP-97163,WOOD,age,pass,"Age 34, meets age requirement"
+APP-97163,WOOD,induction,pass,IND-WOOD valid until 2027-01-17 (expiry day excluded)
+APP-97163,WOOD,availability,pass,Best overlap 180 minutes (60 required)
+APP-91680,METAL,area_open,pass,Area is open
+APP-91680,METAL,age,pass,"Age 38, meets age requirement"
+APP-91680,METAL,induction,fail,No IND-METAL on record
+APP-91680,METAL,availability,pass,Best overlap 90 minutes (60 required)
+APP-52651,ELEC,area_open,pass,Area is open
+APP-52651,ELEC,age,pass,"Age 48, meets age requirement"
+APP-52651,ELEC,induction,pass,IND-ELEC valid until 2027-08-26 (expiry day excluded)
+APP-52651,ELEC,availability,pass,Best overlap 150 minutes (60 required)
+APP-58848,ELEC,area_open,pass,Area is open
+APP-58848,ELEC,age,pass,"Age 23, meets age requirement"
+APP-58848,ELEC,induction,fail,No IND-ELEC on record
+APP-58848,ELEC,availability,fail,Best overlap 0 minutes (60 required)
+APP-76235,ELEC,area_open,pass,Area is open
+APP-76235,ELEC,age,pass,"Age 36, meets age requirement"
+APP-76235,ELEC,induction,fail,No IND-ELEC on record
+APP-76235,ELEC,availability,pass,Best overlap 150 minutes (60 required)
+APP-76235,WOOD,area_open,pass,Area is open
+APP-76235,WOOD,age,pass,"Age 36, meets age requirement"
+APP-76235,WOOD,induction,pass,IND-WOOD valid until 2027-04-13 (expiry day excluded)
+APP-76235,WOOD,availability,pass,Best overlap 150 minutes (60 required)
+APP-32569,METAL,area_open,pass,Area is open
+APP-32569,METAL,age,pass,"Age 55, meets age requirement"
+APP-32569,METAL,induction,fail,No IND-METAL on record
+APP-32569,METAL,availability,pass,Best overlap 150 minutes (60 required)
+APP-32569,TEXT,area_open,pass,Area is open
+APP-32569,TEXT,age,pass,"Age 55, meets age requirement"
+APP-32569,TEXT,induction,pass,IND-TEXT valid until 2027-03-16 (expiry day excluded)
+APP-32569,TEXT,availability,pass,Best overlap 180 minutes (60 required)
+APP-72420,ELEC,area_open,pass,Area is open
+APP-72420,ELEC,age,pass,"Age 49, meets age requirement"
+APP-72420,ELEC,induction,fail,No IND-ELEC on record
+APP-72420,ELEC,availability,pass,Best overlap 120 minutes (60 required)
+APP-15520,METAL,area_open,pass,Area is open
+APP-15520,METAL,age,pass,"Age 55, meets age requirement"
+APP-15520,METAL,induction,fail,No IND-METAL on record
+APP-15520,METAL,availability,pass,Best overlap 120 minutes (60 required)
+APP-41928,TEXT,area_open,pass,Area is open
+APP-41928,TEXT,age,pass,"Age 39, meets age requirement"
+APP-41928,TEXT,induction,fail,No IND-TEXT on record
+APP-41928,TEXT,availability,pass,Best overlap 120 minutes (60 required)
+APP-97537,ELEC,area_open,pass,Area is open
+APP-97537,ELEC,age,pass,"Age 41, meets age requirement"
+APP-97537,ELEC,induction,fail,No IND-ELEC on record
+APP-97537,ELEC,availability,pass,Best overlap 120 minutes (60 required)
+APP-97537,PRINT3D,area_open,pass,Area is open
+APP-97537,PRINT3D,age,pass,"Age 41, meets age requirement"
+APP-97537,PRINT3D,induction,fail,No IND-PRINT on record
+APP-97537,PRINT3D,availability,pass,Best overlap 120 minutes (60 required)
+APP-16095,ELEC,area_open,pass,Area is open
+APP-16095,ELEC,age,pass,"Age 54, meets age requirement"
+APP-16095,ELEC,induction,fail,No IND-ELEC on record
+APP-16095,ELEC,availability,pass,Best overlap 150 minutes (60 required)
+APP-83421,ELEC,area_open,pass,Area is open
+APP-83421,ELEC,age,pass,"Age 52, meets age requirement"
+APP-83421,ELEC,induction,fail,No IND-ELEC on record
+APP-83421,ELEC,availability,pass,Best overlap 150 minutes (60 required)
+APP-83421,METAL,area_open,pass,Area is open
+APP-83421,METAL,age,pass,"Age 52, meets age requirement"
+APP-83421,METAL,induction,fail,No IND-METAL on record
+APP-83421,METAL,availability,pass,Best overlap 150 minutes (60 required)
+APP-54708,WOOD,area_open,pass,Area is open
+APP-54708,WOOD,age,pass,"Age 38, meets age requirement"
+APP-54708,WOOD,induction,fail,No IND-WOOD on record
+APP-54708,WOOD,availability,pass,Best overlap 90 minutes (60 required)
+APP-28015,METAL,area_open,pass,Area is open
+APP-28015,METAL,age,pass,"Age 30, meets age requirement"
+APP-28015,METAL,induction,fail,No IND-METAL on record
+APP-28015,METAL,availability,pass,Best overlap 120 minutes (60 required)
+APP-68489,ELEC,area_open,pass,Area is open
+APP-68489,ELEC,age,pass,"Age 50, meets age requirement"
+APP-68489,ELEC,induction,fail,No IND-ELEC on record
+APP-68489,ELEC,availability,pass,Best overlap 120 minutes (60 required)
+APP-96973,METAL,area_open,pass,Area is open
+APP-96973,METAL,age,pass,"Age 38, meets age requirement"
+APP-96973,METAL,induction,fail,No IND-METAL on record
+APP-96973,METAL,availability,pass,Best overlap 120 minutes (60 required)
+APP-99743,ELEC,area_open,pass,Area is open
+APP-99743,ELEC,age,pass,"Age 40, meets age requirement"
+APP-99743,ELEC,induction,fail,No IND-ELEC on record
+APP-99743,ELEC,availability,pass,Best overlap 150 minutes (60 required)
+APP-99743,METAL,area_open,pass,Area is open
+APP-99743,METAL,age,pass,"Age 40, meets age requirement"
+APP-99743,METAL,induction,fail,No IND-METAL on record
+APP-99743,METAL,availability,pass,Best overlap 180 minutes (60 required)
+APP-13401,WOOD,area_open,pass,Area is open
+APP-13401,WOOD,age,pass,"Age 54, meets age requirement"
+APP-13401,WOOD,induction,fail,No IND-WOOD on record
+APP-13401,WOOD,availability,pass,Best overlap 120 minutes (60 required)
+APP-11347,TEXT,area_open,pass,Area is open
+APP-11347,TEXT,age,pass,"Age 43, meets age requirement"
+APP-11347,TEXT,induction,fail,No IND-TEXT on record
+APP-11347,TEXT,availability,pass,Best overlap 120 minutes (60 required)
+APP-51489,ELEC,area_open,pass,Area is open
+APP-51489,ELEC,age,pass,"Age 45, meets age requirement"
+APP-51489,ELEC,induction,fail,No IND-ELEC on record
+APP-51489,ELEC,availability,pass,Best overlap 180 minutes (60 required)
+APP-34784,ELEC,area_open,pass,Area is open
+APP-34784,ELEC,age,pass,"Age 44, meets age requirement"
+APP-34784,ELEC,induction,pass,IND-ELEC valid until 2027-10-11 (expiry day excluded)
+APP-34784,ELEC,availability,pass,Best overlap 150 minutes (60 required)
+APP-45688,WOOD,area_open,pass,Area is open
+APP-45688,WOOD,age,pass,"Age 40, meets age requirement"
+APP-45688,WOOD,induction,fail,No IND-WOOD on record
+APP-45688,WOOD,availability,pass,Best overlap 120 minutes (60 required)
+APP-77431,ELEC,area_open,pass,Area is open
+APP-77431,ELEC,age,pass,"Age 52, meets age requirement"
+APP-77431,ELEC,induction,fail,No IND-ELEC on record
+APP-77431,ELEC,availability,pass,Best overlap 180 minutes (60 required)
+APP-92448,PRINT3D,area_open,pass,Area is open
+APP-92448,PRINT3D,age,pass,"Age 42, meets age requirement"
+APP-92448,PRINT3D,induction,pass,IND-PRINT valid until 2027-06-20 (expiry day excluded)
+APP-92448,PRINT3D,availability,pass,Best overlap 150 minutes (60 required)
+APP-92448,TEXT,area_open,pass,Area is open
+APP-92448,TEXT,age,pass,"Age 42, meets age requirement"
+APP-92448,TEXT,induction,pass,IND-TEXT valid until 2027-10-31 (expiry day excluded)
+APP-92448,TEXT,availability,pass,Best overlap 150 minutes (60 required)
+APP-18240,ELEC,area_open,pass,Area is open
+APP-18240,ELEC,age,pass,"Age 41, meets age requirement"
+APP-18240,ELEC,induction,fail,No IND-ELEC on record
+APP-18240,ELEC,availability,pass,Best overlap 120 minutes (60 required)
+APP-68739,ELEC,area_open,pass,Area is open
+APP-68739,ELEC,age,pass,"Age 46, meets age requirement"
+APP-68739,ELEC,induction,fail,No IND-ELEC on record
+APP-68739,ELEC,availability,pass,Best overlap 150 minutes (60 required)
+APP-41240,PRINT3D,area_open,pass,Area is open
+APP-41240,PRINT3D,age,pass,"Age 26, meets age requirement"
+APP-41240,PRINT3D,induction,fail,No IND-PRINT on record
+APP-41240,PRINT3D,availability,pass,Best overlap 150 minutes (60 required)
