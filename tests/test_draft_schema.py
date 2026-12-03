@@ -1,0 +1,49 @@
+import pytest
+
+from brasswork.drafting.schema import validate_draft
+
+
+APP = {"application_id": "A", "experience": "I sew.", "project_idea": "A quilt.",
+       "availability": {"notes": "After lunch"}}
+
+
+@pytest.fixture
+def draft():
+    return {
+        "application_id": "A", "tags": ["textiles"], "summary": "Interested in sewing.",
+        "suggested_areas": [{"area_id": "TEXT", "reason": "Sewing interest"}],
+        "evidence": [{"field": "availability.notes", "quote": "lunch"}],
+        "questions_for_staff": [], "needs_review": False, "review_reasons": [],
+        "drafted_by": "offline", "model": "",
+    }
+
+
+def test_shared_contract_supports_offline_and_model_drafts(draft):
+    validate_draft(draft, APP, {"TEXT"})
+    draft.update(drafted_by="llm", model="test-model")
+    validate_draft(draft, APP, {"TEXT"})
+
+
+@pytest.mark.parametrize(("key", "value"), [
+    ("extra", ""), ("application_id", "B"), ("summary", 12), ("drafted_by", None),
+    ("model", "unexpected"), ("model", {}), ("needs_review", 1),
+    ("tags", "textiles"), ("tags", ["textiles", "textiles"]), ("tags", ["quilting"]),
+    ("tags", [{}]), ("questions_for_staff", [None]), ("review_reasons", "rules"),
+    ("suggested_areas", [{"area_id": "OTHER", "reason": "Nearby"}]),
+    ("suggested_areas", [{"area_id": "TEXT", "reason": []}]),
+    ("evidence", [{"field": "project_idea", "quote": "sew"}]),
+    ("evidence", [{"field": "experience", "quote": "SEW"}]),
+    ("evidence", [{"field": "availability.notes", "quote": ""}]),
+    ("evidence", [{"field": "applicant.name", "quote": "A"}]),
+    ("evidence", [{"field": "experience", "quote": "sew", "score": 1}]),
+])
+def test_rejects_invalid_draft(draft, key, value):
+    draft[key] = value
+    with pytest.raises(ValueError):
+        validate_draft(draft, APP, {"TEXT"})
+
+
+def test_requires_all_fields(draft):
+    del draft["evidence"]
+    with pytest.raises(ValueError):
+        validate_draft(draft, APP, {"TEXT"})
