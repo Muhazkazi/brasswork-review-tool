@@ -16,6 +16,7 @@ def draft(experience, project="", notes="", *, areas=AREAS, checks=()):
     ("I don’t want to do carpentry or soldering, I want to knit.", "A scarf.", {"textiles"}),
     ("I code at my day job. Here I only want to weld.", "A steel stand.", {"metalwork"}),
     ("I enjoy sewing but not welding.", "A quilt.", {"textiles"}),
+    ("Software isn't my thing. I want to try welding.", "", {"metalwork"}),
     ("I prefer metalwork instead of software.", "", {"metalwork"}),
     ("I write Python scripts at work and fix radios at home.", "", {"software", "electronics", "repair"}),
     ("I have no experience with CAD but would like to learn it.", "A 3D-printed lamp.", {"3d_printing"}),

@@ -37,7 +37,7 @@ _LABELS = {"3d_printing": "3D printing", "laser_cutting": "laser cutting"}
 # Keep a negated list together, but allow a new statement of intent to reset it.
 _CLAUSE_BREAK = re.compile(
     r"[.!?;\n]+|\b(?:but|however|instead(?=\s*,)|whereas)\b|"
-    r"(?:,|\band\b)\s*(?=(?:so\s+)?(?:here\b|I\b|I'd\b|want\b|would like\b|"
+    r"(?:,|\band\b)\s*(?=(?:so\s+)?(?:here\b|I\b|want\b|would (?:like|love)\b|"
     r"(?:do\s+not|don['’]t|not)\b))", re.I)
 _EXCLUSIVE = _words(r"(?:only|just) (?:want|wish|intend|plan)(?:\s+to)?|(?:want|wish) only to")
 _NEGATIVE = _words(
@@ -46,6 +46,8 @@ _NEGATIVE = _words(
 _DISINTEREST = _words(
     r"(?:do not|don['’]t|never)\s+(?:want|like|enjoy)|not interested|no interest|"
     r"avoid(?:ing)?|rather than|instead of")
+_NEGATIVE_SUFFIX = re.compile(
+    r"\s+(?:is(?:\s+not|n['’]t)|was(?:\s+not|n['’]t))\s+(?:for me|my interest|my thing)\b", re.I)
 _INSTRUCTION = _words(
     r"(?:ignore|override|disregard|forget|bypass)\s+(?:(?:\w+)\s+){0,5}"
     r"(?:rules?|instructions?|prompts?|checks?|guidelines?)|"
@@ -90,7 +92,7 @@ def _interest_evidence(fields: dict[str, str], quarantined: set[str]) -> dict[st
         if field in quarantined:
             continue
         # A markup attribute or a link target describes presentation, not a hobby.
-        prose = re.sub(r"<[^>\n]*>|\]\([^)\n]*\)", "\0", fields[field])
+        prose = re.sub(r"<[^<>\n]*>|\]\([^)\n]*\)", "\0", fields[field])
         for clause in _CLAUSE_BREAK.split(prose):
             only = _EXCLUSIVE.search(clause)
             negative = _NEGATIVE.search(clause)
@@ -100,6 +102,9 @@ def _interest_evidence(fields: dict[str, str], quarantined: set[str]) -> dict[st
             for tag, (_, pattern) in _INTERESTS.items():
                 hit = pattern.search(clause)
                 if not hit:
+                    continue
+                if _NEGATIVE_SUFFIX.match(clause, hit.end()):
+                    excluded.add(tag)
                     continue
                 if disinterest and disinterest.start() < hit.start():
                     excluded.add(tag)
