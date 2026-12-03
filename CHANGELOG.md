@@ -4,6 +4,8 @@
 
 ### Added
 
+- The CLI can draft reviewer notes through an OpenAI-compatible endpoint using a limited application payload. It validates evidence and tags, preserves local review findings, and falls back per application when a model request fails.
+
 - The offline pipeline writes one validated reviewer draft per current application to `drafts.jsonl`, with interest-based area suggestions, verbatim evidence, staff questions, and separate content and rule review reasons.
 
 - Area-specific age and named-guardian checks use date of birth on the export date. Required inductions expire at the start of their 12-month anniversary.
