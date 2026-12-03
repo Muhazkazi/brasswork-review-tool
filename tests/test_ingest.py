@@ -1,5 +1,8 @@
 import csv
 import json
+import runpy
+import socket
+import sys
 
 from brasswork.ingest import ingest, read_applications, write_rejections
 
@@ -14,10 +17,13 @@ def application(app_id="APP-1"):
 
 def test_bad_lines_report_all_reasons_and_recover(tmp_path):
     invalid = {"applicant": None, "requested_areas": "WOOD"}
-    rows = [b" ", b"{broken", b"null", b"\xff", json.dumps(invalid).encode(),
-            b'{"application_id":"APP-BAD"}', json.dumps(application()).encode()]
+    rows = [
+        " ", "{broken", "null", "\udcff", json.dumps(invalid),
+        '{"application_id":"APP-BAD"}', json.dumps(application()),
+    ]
     source = tmp_path / "applications.jsonl"
-    source.write_bytes(b"\n".join(rows))
+    # surrogateescape emits a deliberately invalid byte on the fourth line.
+    source.write_text("\n".join(rows), encoding="utf-8", errors="surrogateescape")
 
     submissions, rejected = read_applications(source)
     assert [s.line_number for s in submissions] == [7]
@@ -138,3 +144,30 @@ def test_equal_instants_use_later_line_and_invalid_latest_does_not_replace_it(tm
     assert [s.line_number for s in result.current] == [2]
     assert result.superseded == [("A", "B")]
     assert [r.line_number for r in result.rejected] == [3]
+
+
+def test_offline_cli_counts_physical_lines_and_rewrites_both_reports(tmp_path, monkeypatch, capsys):
+    source = tmp_path / "applications.jsonl"
+    dest = tmp_path / "reports"
+    record = json.dumps(application())
+    source.write_text(f"\n{record}\n{record}\n[]\n \n", encoding="utf-8")
+    for key in ("LLM_BASE_URL", "LLM_MODEL", "LLM_API_KEY"):
+        monkeypatch.delenv(key, raising=False)
+
+    def no_network(*args, **kwargs):
+        raise AssertionError("unexpected network access")
+
+    monkeypatch.setattr(socket, "socket", no_network)
+    monkeypatch.setattr(socket, "getaddrinfo", no_network)
+    monkeypatch.setattr(sys, "argv", ["brasswork", "--input", str(tmp_path), "--output", str(dest), "--offline"])
+    runpy.run_module("brasswork", run_name="__main__")
+    assert capsys.readouterr().out.splitlines() == [
+        "Lines read: 5", "Valid: 2", "Rejected: 2", "Superseded: 0", "Current: 1"
+    ]
+
+    source.write_text("", encoding="utf-8")
+    runpy.run_module("brasswork", run_name="__main__")
+    with (dest / "rejected.csv").open(encoding="utf-8", newline="") as stream:
+        assert list(csv.reader(stream)) == [["line_number", "application_id", "reason"]]
+    with (dest / "superseded.csv").open(encoding="utf-8", newline="") as stream:
+        assert list(csv.reader(stream)) == [["application_id", "replaced_by"]]
