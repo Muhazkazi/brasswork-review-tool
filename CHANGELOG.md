@@ -4,6 +4,8 @@
 
 ### Added
 
+- Area-specific age and named-guardian checks use date of birth on the export date. Required inductions expire at the start of their 12-month anniversary.
+
 - Run ingestion with `python -m brasswork --input <dir> --output <dir> [--offline]` to write both CSV reports and print line, validation, and matching counts.
 
 - Application ingestion validates each physical JSONL line and records all missing required fields in `rejected.csv`.
