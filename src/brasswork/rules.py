@@ -4,6 +4,7 @@ import csv
 import json
 import re
 from calendar import monthrange
+from collections import defaultdict
 from collections.abc import Iterable, Iterator
 from datetime import UTC, date, datetime, time, timedelta
 from functools import cache
@@ -174,10 +175,18 @@ def rule_rows(current: Iterable[Submission], catalog: dict) -> Iterator[tuple[st
             yield app_id, area_id, "availability", *check_availability(availability, area, catalog["slot_timezone"], as_of)
 
 
-def write_rule_checks(current: Iterable[Submission], catalog_path: Path, output_path: Path) -> None:
-    with catalog_path.open(encoding="utf-8") as source:
-        catalog = json.load(source)
+def write_rule_checks(current: Iterable[Submission], catalog_path: Path | dict, output_path: Path) -> dict:
+    """Write the CSV and return the same findings grouped by application."""
+    catalog = catalog_path
+    if isinstance(catalog_path, Path):
+        with catalog_path.open(encoding="utf-8") as source:
+            catalog = json.load(source)
+    columns = ("application_id", "area_id", "check", "result", "detail")
+    checks_by_id = defaultdict(list)
     with output_path.open("w", encoding="utf-8", errors="backslashreplace", newline="") as stream:
         writer = csv.writer(stream)
-        writer.writerow(("application_id", "area_id", "check", "result", "detail"))
-        writer.writerows(rule_rows(current, catalog))
+        writer.writerow(columns)
+        for row in rule_rows(current, catalog):
+            writer.writerow(row)
+            checks_by_id[row[0]].append(dict(zip(columns, row, strict=True)))
+    return checks_by_id
