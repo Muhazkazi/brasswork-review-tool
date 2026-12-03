@@ -4,11 +4,14 @@ import json
 import os
 import re
 import time
+from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 
 import httpx
 
+from ..ingest import Submission
 from .offline import draft_application
 from .schema import ALLOWED_TAGS, is_source_quote, source_fields, validate_draft
 
@@ -185,3 +188,16 @@ def draft_one(application: dict, index: int, area_names: dict[str, str], checks,
     baseline["review_reasons"].append(_FALLBACK)
     baseline["needs_review"] = True
     return baseline
+
+
+def draft_applications(current: list[Submission], area_names: dict[str, str], checks: dict) -> Iterator[dict]:
+    """Share the HTTP pool between four workers; emit results in submission order."""
+    settings = Settings.load()
+    with httpx.Client(timeout=httpx.Timeout(60.0, connect=10.0), trust_env=False) as client:
+        def draft_indexed(item: tuple[int, Submission]) -> dict:
+            index, submission = item
+            return draft_one(submission.application, index, area_names, checks[submission.application_id],
+                             settings, client)
+
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            yield from pool.map(draft_indexed, enumerate(current, start=1))
