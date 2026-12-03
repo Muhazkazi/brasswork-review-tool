@@ -167,12 +167,18 @@ def test_offline_cli_counts_physical_lines_and_rewrites_all_reports(tmp_path, mo
     assert capsys.readouterr().out.splitlines() == [
         "Lines read: 5", "Valid: 2", "Rejected: 2", "Superseded: 0", "Current: 1"
     ]
+    assert {path.name for path in dest.iterdir()} == {
+        "drafts.jsonl", "rule_checks.csv", "rejected.csv", "superseded.csv"}
+    draft = json.loads((dest / "drafts.jsonl").read_text(encoding="utf-8"))
+    assert draft["application_id"] == "APP-1" and draft["needs_review"]
+    assert any(reason.startswith("rules: ROBOTICS area_open (fail)") for reason in draft["review_reasons"])
     columns = ["application_id", "area_id", "check", "result", "detail"]
     with (dest / "rule_checks.csv").open(encoding="utf-8", newline="") as stream:
         assert list(csv.reader(stream)) == [columns, ["APP-1", "ROBOTICS", "area_open", "fail", "area_id not in areas.json"]]
 
     source.write_text("", encoding="utf-8")
     runpy.run_module("brasswork", run_name="__main__")
+    assert (dest / "drafts.jsonl").read_bytes() == b""
     with (dest / "rejected.csv").open(encoding="utf-8", newline="") as stream:
         assert list(csv.reader(stream)) == [["line_number", "application_id", "reason"]]
     with (dest / "superseded.csv").open(encoding="utf-8", newline="") as stream:

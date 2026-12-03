@@ -4,6 +4,8 @@
 
 ### Added
 
+- The offline pipeline writes one validated reviewer draft per current application to `drafts.jsonl`, with interest-based area suggestions, verbatim evidence, staff questions, and separate content and rule review reasons.
+
 - Area-specific age and named-guardian checks use date of birth on the export date. Required inductions expire at the start of their 12-month anniversary.
 - Availability checks compare weekly windows and opening hours in their IANA time zones and report the longest single overlap.
 - The CLI writes `rule_checks.csv` for every area requested on current applications. Unknown and closed areas receive only the area status check.

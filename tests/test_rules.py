@@ -150,3 +150,7 @@ def test_cli_checks_every_requested_area_on_the_current_submission(tmp_path, mon
     assert "closed" in rows[0]["detail"]
     assert rows[1]["detail"] == "area_id not in areas.json"
     assert "Age 16" in rows[3]["detail"]
+    drafts = [json.loads(line) for line in (output / "drafts.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert [draft["application_id"] for draft in drafts] == ["CURRENT"]
+    assert sum(r.startswith("rules:") for r in drafts[0]["review_reasons"]) == sum(
+        r["result"] in {"fail", "unclear"} for r in rows)
