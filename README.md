@@ -41,3 +41,16 @@ In `output-llm/drafts.jsonl`, a successful model draft has `drafted_by` set to `
 ```powershell
 Get-Content output-llm/drafts.jsonl | ForEach-Object { $_ | ConvertFrom-Json } | Group-Object drafted_by
 ```
+
+## Evaluate the drafters
+
+Run the labelled sample through the same per-application drafting functions as the pipeline.
+
+```shell
+python -m brasswork.eval --input data --output output --offline
+python -m brasswork.eval --input data --output output --both --runs 3
+```
+
+Omit the mode flag for LLM only. `--both` runs both modes on the same samples and shows their scores side by side. The default is three passes per mode. Only experience and project idea supply drafting evidence. Expected labels stay local, and each sample has empty requested areas and rule checks.
+
+Open `output/eval.md` for pooled quality scores, case-level disagreements and Jaccard scores, stability across runs, and sequential per-draft latency. The report counts LLM fallbacks and scores their content flags separately from the operational failure reason. Malformed sample lines are logged in `output/eval/rejected.csv`.
