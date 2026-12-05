@@ -4,6 +4,8 @@
 
 ### Added
 
+- Staff decisions are recorded in a separate append-only SQLite history with reviewer names and UTC timestamps.
+
 - Pipeline runs preserve each current submission as received in `applications_current.jsonl` for staff review.
 
 - Evaluate labelled samples with the pipeline drafters and compare offline and model output side by side. The Markdown report includes tag and review accuracy, missed reviews, disagreements, repeatability and timing.
