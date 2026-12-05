@@ -4,6 +4,12 @@
 
 ### Added
 
+- A local Flask review queue supports filters, per-area checks, draft evidence, staff decision entry and CSV downloads for current decisions and full history.
+
+- Staff decisions are recorded in a separate append-only SQLite history with reviewer names and UTC timestamps.
+
+- Pipeline runs preserve each current submission as received in `applications_current.jsonl` for staff review.
+
 - Evaluate labelled samples with the pipeline drafters and compare offline and model output side by side. The Markdown report includes tag and review accuracy, missed reviews, disagreements, repeatability and timing.
 
 - The CLI can draft reviewer notes through an OpenAI-compatible endpoint using a limited application payload. It validates evidence and tags, preserves local review findings, and falls back per application when a model request fails.

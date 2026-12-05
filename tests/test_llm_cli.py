@@ -21,7 +21,8 @@ def run_cli(tmp_path, monkeypatch, *flags):
     monkeypatch.setattr(sys, "argv", ["brasswork", "--input", ".", "--output", "output", *flags])
     runpy.run_module("brasswork", run_name="__main__")
     output = tmp_path / "output"
-    assert {p.name for p in output.iterdir()} == {"drafts.jsonl", "rejected.csv", "superseded.csv", "rule_checks.csv"}
+    assert {p.name for p in output.iterdir()} == {
+        "applications_current.jsonl", "drafts.jsonl", "rejected.csv", "superseded.csv", "rule_checks.csv"}
     return [json.loads(line) for line in (output / "drafts.jsonl").read_text().splitlines()]
 
 

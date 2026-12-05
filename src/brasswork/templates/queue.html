@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% macro select_filter(key, label, options) %}
+<label>{{ label }}
+  <select name="{{ key }}">
+    <option value="">Any</option>
+    {% for value, text in options %}<option value="{{ value }}"{% if request.args.get(key) == value %} selected{% endif %}>{{ text }}</option>{% endfor %}
+  </select>
+</label>
+{% endmacro %}
+{% block content %}
+<div class="bar">
+  <div><h1>Applications</h1><p>{{ total }} current · {{ counts.superseded }} superseded · {{ counts.rejected }} rejected</p></div>
+  <nav class="actions" aria-label="CSV exports"><a href="{{ url_for('export_current') }}">Export decisions.csv</a><a href="{{ url_for('export_history') }}">Export full history</a></nav>
+</div>
+<form class="panel" method="get" role="search" aria-label="Filter applications">
+  <div class="filters">
+    <label>Search by name or ID<input type="search" name="q" value="{{ request.args.get('q', '') }}"></label>
+    {% for key, label, options in [('area', 'Area requested', areas), ('tag', 'Tag', tags)] %}
+    <label>{{ label }}<select name="{{ key }}"><option value="">Any</option>
+      {% for value in options %}<option{% if request.args.get(key) == value %} selected{% endif %}>{{ value }}</option>{% endfor %}
+    </select></label>
+    {% endfor %}
+    {{ select_filter('needs_review', 'Needs review', [('true','Yes'), ('false','No')]) }}
+    {{ select_filter('rule', 'Rule result', [('fail','Any fail'), ('unclear','Any unclear'), ('pass','All pass')]) }}
+    {{ select_filter('decision', 'Decision status', [('undecided','Undecided')] + choices.items()|list) }}
+  </div>
+  <div class="actions"><button>Apply filters</button><a href="{{ url_for('index') }}">Clear filters</a></div>
+</form>
+<h2>{{ rows|length }} matching application{{ '' if rows|length == 1 else 's' }}</h2>
+{% if rows %}
+<div class="scroll" tabindex="0" role="region" aria-label="Matching applications">
+<table><thead><tr><th>Applicant</th><th>Requested areas</th><th>Tags</th><th>Needs review</th><th>Decision</th></tr></thead>
+<tbody>{% for case, status in rows %}
+  <tr><th scope="row"><a href="{{ url_for('detail', id=case.id) }}">{{ case.name }}<small>{{ case.id }}</small></a></th>
+  <td>{{ case.areas|join(', ') }}</td><td>{{ case.draft.tags|join(', ') or '—' }}</td>
+  <td>{{ ('Yes' if case.draft.needs_review else 'No') if case.draft else 'No draft' }}</td>
+  <td>{{ choices.get(status, 'Undecided') }}</td></tr>
+{% endfor %}</tbody></table></div>
+{% else %}<p>There are no applications matching these filters.</p>{% endif %}
+{% endblock %}

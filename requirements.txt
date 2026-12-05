@@ -1,4 +1,4 @@
 pytest
-Flask
+Flask>=3.1
 httpx
 tzdata
