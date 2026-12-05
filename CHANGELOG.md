@@ -4,6 +4,8 @@
 
 ### Added
 
+- A local Flask review queue supports filters, per-area checks, draft evidence, staff decision entry and CSV downloads for current decisions and full history.
+
 - Staff decisions are recorded in a separate append-only SQLite history with reviewer names and UTC timestamps.
 
 - Pipeline runs preserve each current submission as received in `applications_current.jsonl` for staff review.

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% macro show(value) %}
+  {% if value is mapping %}
+    <dl class="fields">{% for key, item in value.items() %}<dt>{{ key|replace('_',' ')|capitalize }}</dt><dd>{{ show(item) }}</dd>{% endfor %}</dl>
+  {% elif value is sequence and value is not string %}
+    {% if value %}<ul>{% for item in value %}<li>{{ show(item) }}</li>{% endfor %}</ul>{% else %}None{% endif %}
+  {% elif value is none or value == '' %}—{% else %}<span class="literal">{{ value }}</span>{% endif %}
+{% endmacro %}
+{% block title %}{{ case.name }} · {{ case.id }}{% endblock %}
+{% block content %}
+<a href="{{ url_for('index') }}">← Applications</a>
+<h1>{{ case.name }}</h1>
+<p>{{ case.id }} · Current decision: <strong>{{ choices[history[0].decision] if history else 'Undecided' }}</strong></p>
+<nav class="actions sections" aria-label="Application sections"><a href="#submission">Submission</a><a href="#rules">Rule results</a><a href="#draft">Draft</a><a href="#decision">Record decision</a><a href="#history">History</a></nav>
+<section id="submission" class="panel"><h2>Application as submitted</h2>{{ show(case.source) }}</section>
+<section id="rules" class="panel"><h2>Rule results</h2>
+  {% for area, rows in case.checks|groupby('area_id', case_sensitive=true) %}
+  <h3>{{ area }}</h3><div class="scroll"><table><thead><tr><th>Check</th><th>Result</th><th>Detail</th></tr></thead>
+  <tbody>{% for row in rows %}<tr><th scope="row">{{ row.check }}</th><td><span class="result {{ row.result }}">{{ row.result }}</span></td><td>{{ row.detail }}</td></tr>{% endfor %}</tbody></table></div>
+  {% else %}<p>No rule checks available.</p>{% endfor %}
+</section>
+<section id="draft" class="panel draft"><h2>AI-generated DRAFT, not a decision</h2>
+  {% set draft = case.draft %}
+  {% if draft %}
+  <dl class="fields">
+    <dt>Drafted by</dt><dd>{{ draft.drafted_by }}</dd><dt>Model</dt><dd>{{ draft.model or 'None recorded' }}</dd>
+    <dt>Needs review</dt><dd>{{ 'Yes' if draft.needs_review else 'No' }}</dd>
+    <dt>Tags</dt><dd>{{ draft.tags|join(', ') or 'None' }}</dd><dt>Summary</dt><dd>{{ draft.summary }}</dd>
+    <dt>Suggested areas</dt><dd>{{ show(draft.suggested_areas) }}</dd>
+    <dt>Evidence quotes</dt><dd>{% for item in draft.evidence %}<blockquote>{{ item.quote }}<cite>{{ item.field }}</cite></blockquote>{% else %}None{% endfor %}</dd>
+    <dt>Questions for staff</dt><dd>{{ show(draft.questions_for_staff) }}</dd>
+    <dt>Review reasons</dt><dd>{{ show(draft.review_reasons) }}</dd>
+  </dl>
+  {% else %}<p>No draft available.</p>{% endif %}
+</section>
+<section id="decision" class="panel"><h2>Record a staff decision</h2>
+  {% if 'fail' in case.results %}<p class="warning"><strong>Warning:</strong> A rule check failed. Review the details above before choosing a decision.</p>{% endif %}
+  {% if error %}<p class="warning" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" action="{{ url_for('detail', id=case.id, _anchor='decision') }}">
+    <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+    <fieldset><legend>Decision (required)</legend>{% for key, label in choices.items() %}
+      <label class="choice"><input type="radio" name="decision" value="{{ key }}" required{% if request.form.get('decision') == key %} checked{% endif %}> {{ label }}</label>
+    {% endfor %}</fieldset>
+    <label>Reason (required for decline)<textarea name="reason">{{ request.form.get('reason', '') }}</textarea></label>
+    <label>Note (optional)<textarea name="note">{{ request.form.get('note', '') }}</textarea></label>
+    <label>Staff member’s name (required)<input name="decided_by" required value="{{ request.form.get('decided_by', '') }}"></label>
+    <button>Save decision</button>
+  </form>
+  <script defer src="{{ url_for('static', filename='decision.js') }}"></script>
+</section>
+<section id="history" class="panel"><h2>Decision history</h2>
+  {% if history %}<ol class="history">{% for row in history %}
+    <li><h3>{{ choices[row.decision] }}{% if loop.first %} · Current{% endif %}</h3>
+      <p>{{ row.decided_by }} · <time datetime="{{ row.decided_at }}">{{ row.decided_at }}</time></p>
+      {% if row.reason %}<p class="literal"><strong>Reason:</strong> {{ row.reason }}</p>{% endif %}
+      {% if row.note %}<p class="literal"><strong>Note:</strong> {{ row.note }}</p>{% endif %}
+    </li>{% endfor %}</ol>
+  {% else %}<p>No staff decisions recorded.</p>{% endif %}
+</section>
+{% endblock %}
