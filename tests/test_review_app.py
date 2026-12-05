@@ -116,11 +116,12 @@ def test_history_current_and_full_exports_survive_restart(client, output):
     for sql in ["UPDATE decision_history SET note = 'changed'", "DELETE FROM decision_history"]:
         with sqlite3.connect(output / "decisions.db") as db, pytest.raises(sqlite3.IntegrityError):
             db.execute(sql)
-    # After a new run, a removed application leaves the queue but keeps its audit trail.
+    # A rerun can remove a submission from the queue without changing either decision export.
     sources = output / "applications_current.jsonl"
     sources.write_text(sources.read_text(encoding="utf-8").splitlines()[0], encoding="utf-8")
     refreshed = create_app(output).test_client()
-    assert download(refreshed, "decisions.csv") == [history[1]]
+    assert refreshed.get("/application?id=B").status_code == 404
+    assert download(refreshed, "decisions.csv") == history[1:]
     assert download(refreshed, "decision_history.csv") == history
 
 

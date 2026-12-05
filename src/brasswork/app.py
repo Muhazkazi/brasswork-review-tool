@@ -129,7 +129,7 @@ def create_app(output: Path | str = "output"):
         if full:
             rows = database().execute("SELECT * FROM decision_history ORDER BY id")
         else:
-            rows = (row for key, row in decisions.latest_decisions(database()).items() if key in queue)
+            rows = decisions.latest_decisions(database()).values()
         stream = io.StringIO(newline="")
         writer = csv.writer(stream)
         writer.writerow(decisions.FIELDS)
