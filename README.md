@@ -12,7 +12,7 @@ python -m pip install -e .
 python -m brasswork --input data --output output --offline
 ```
 
-The CLI reads `applications.jsonl` and `areas.json` and creates or replaces four files in the output directory. The CSV reports are `rejected.csv`, `superseded.csv`, and `rule_checks.csv`. Each line of `drafts.jsonl` contains reviewer notes for one current application. With `--offline` the CLI skips the model client entirely and needs no network or credentials. Run the tests with `python -m pytest`.
+The CLI reads `applications.jsonl` and `areas.json` and creates or replaces five files in the output directory. The CSV reports are `rejected.csv`, `superseded.csv`, and `rule_checks.csv`. Each line of `applications_current.jsonl` preserves a current application as submitted. Each line of `drafts.jsonl` contains reviewer notes for one current application. With `--offline` the CLI skips the model client entirely and needs no network or credentials. Run the tests with `python -m pytest`.
 
 The drafter uses keywords in the experience and project idea to suggest workshop areas and quotes its evidence from the application. It flags content that may need clarification (including in availability notes) with a `content:` reason. Each failed or unclear area check gets a separate `rules:` reason. Language and intent detection use heuristics, so staff should consult the original wording.
 

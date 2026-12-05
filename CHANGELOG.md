@@ -4,6 +4,8 @@
 
 ### Added
 
+- Pipeline runs preserve each current submission as received in `applications_current.jsonl` for staff review.
+
 - Evaluate labelled samples with the pipeline drafters and compare offline and model output side by side. The Markdown report includes tag and review accuracy, missed reviews, disagreements, repeatability and timing.
 
 - The CLI can draft reviewer notes through an OpenAI-compatible endpoint using a limited application payload. It validates evidence and tags, preserves local review findings, and falls back per application when a model request fails.
