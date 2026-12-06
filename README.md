@@ -1,72 +1,121 @@
 # Brasswork review tool
 
-This Python 3.11+ project checks makerspace applications against the rules in `data/areas.json`, drafts reviewer notes, and evaluates draft quality. Staff use a local web app to review applications and record their own decisions.
+Brasswork staff use this local app to review makerspace applications. The pipeline keeps the latest submission for each matched person, checks each requested area against the catalog and drafts notes. Every application starts undecided.
 
-## Run the offline pipeline
+## Prerequisites and setup
 
-From the repository root, in a Python 3.11+ virtual environment, run
+Install Git and Python 3.11 or newer with `pip` and `venv`. Use an internet connection for cloning and installing dependencies. Model mode also needs an OpenAI-compatible chat completions endpoint. Offline drafting and offline evaluation run locally after installation.
 
-```shell
-python -m pip install -r requirements.txt
-python -m pip install -e .
-python -m brasswork --input data --output output --offline
-```
-
-The CLI reads `applications.jsonl` and `areas.json` and creates or replaces five files in the output directory. The CSV reports are `rejected.csv`, `superseded.csv`, and `rule_checks.csv`. Each line of `applications_current.jsonl` preserves a current application as submitted. Each line of `drafts.jsonl` contains reviewer notes for one current application. With `--offline` the CLI skips the model client entirely and needs no network or credentials. Run the tests with `python -m pytest`.
-
-The drafter uses keywords in the experience and project idea to suggest workshop areas and quotes its evidence from the application. It flags content that may need clarification (including in availability notes) with a `content:` reason. Each failed or unclear area check gets a separate `rules:` reason. Language and intent detection use heuristics, so staff should consult the original wording.
-
-For each area requested on a current submission, the rule report records whether the area is open. Open areas also receive age, induction, and availability checks using the catalog's `as_of` date. An induction expires on its 12-month anniversary. Availability requires at least 60 minutes in one opening slot. Staff make the application decision.
-
-The line count includes blank lines, which ingestion skips. The valid count is taken before checking ID uniqueness. Rejections include both invalid input lines and losing copies of a duplicate ID. Each superseded row links an earlier, distinct application ID to the person's current submission.
-
-## Review applications
-
-After installing the project, start the app from the repository root.
-
-```shell
-python -m brasswork.app --output output
-```
-
-Open [the local review queue](http://127.0.0.1:5000/). The supplied output folder includes a completed pipeline run. For another folder, run the pipeline there first. Restart the app after a new run to load its completed reports.
-
-Combine filters or search for an applicant's name or ID. Open a submission to compare the original answers, rule checks and draft. To record a decision, choose an option and enter your name. A decline requires a reason. Saving again appends a new entry to the history in `decisions.db` in the selected output folder.
-
-**Export decisions.csv** downloads the latest staff entry for each application with a recorded decision. **Export full history** includes every entry in recording order, including earlier decisions. Both retain decisions for IDs that have since left the queue. Timestamps include their UTC offset. Spreadsheet-formula-like values receive a leading apostrophe in the CSV download. SQLite retains the entered text.
-
-For a walkthrough using an isolated demo folder, follow the [three-minute recording script](docs/review-app-recording.md).
-
-## Run with a local model
-
-Start Ollama on your computer. After installing the Python project as above, run these commands from the repository root in PowerShell. The first command downloads the model.
+From the root of a fresh clone, run these commands in Windows PowerShell. The examples use the virtual environment's interpreter directly. On macOS or Linux, its path is `.venv/bin/python`.
 
 ```powershell
-ollama pull qwen2.5:3b
-$env:LLM_BASE_URL = "http://localhost:11434/v1"
-$env:LLM_MODEL = "qwen2.5:3b"
-$env:LLM_API_KEY = ""
-python -m brasswork --input data --output output-llm
+python -m venv .venv
+.\.venv\Scripts\python -m pip install -r requirements.txt
+.\.venv\Scripts\python -m pip install -e .
 ```
 
-Model requests go to `LLM_BASE_URL` with `/chat/completions` appended. An empty key works for local Ollama. A hosted OpenAI-compatible provider may require its own model ID and key. You can also copy `.env.example` to `.env` in the working directory and fill in the three values. Shell variables take precedence. [Ollama compatibility docs](https://docs.ollama.com/api/openai-compatibility) · [Model details](https://ollama.com/library/qwen2.5:3b)
+## Run the pipeline
 
-Each request contains a neutral case index, the experience, project idea and availability notes, and the IDs and names of requested areas found in the catalog. The client redacts known personal identifiers repeated in the text. Free text can still contain identifying context. Rule findings and the real application ID are added locally. Up to four requests run concurrently, and drafts are written in input order.
-
-In `output-llm/drafts.jsonl`, a successful model draft has `drafted_by` set to `llm` and records the model name. Missing configuration or a failed request produces a marked offline draft. Transient failures and invalid replies get one retry. To count the outcomes in PowerShell, run:
+**Offline.** This command needs no key or model server and makes zero network calls.
 
 ```powershell
-Get-Content output-llm/drafts.jsonl | ForEach-Object { $_ | ConvertFrom-Json } | Group-Object drafted_by
+.\.venv\Scripts\python -m brasswork --input data --output output-offline --offline
 ```
 
-## Evaluate the drafters
+**With a model.** Set the following environment variables in the shell, or create a local settings file in a fresh clone and fill in its values.
 
-Run the labelled sample through the same per-application drafting functions as the pipeline.
-
-```shell
-python -m brasswork.eval --input data --output output --offline
-python -m brasswork.eval --input data --output output --both --runs 3
+```powershell
+Copy-Item .env.example .env
 ```
 
-Omit the mode flag for LLM only. `--both` runs both modes on the same samples and shows their scores side by side. The default is three passes per mode. Only experience and project idea supply drafting evidence. Expected labels stay local, and each sample has empty requested areas and rule checks.
+| Variable | Value |
+| --- | --- |
+| `LLM_BASE_URL` | The provider's API base URL, including any version prefix, e.g. `http://127.0.0.1:11434/v1` for local Ollama. The client appends `/chat/completions`. |
+| `LLM_MODEL` | Exact model ID served by that endpoint. For a local runtime, load the model there first. |
+| `LLM_API_KEY` | Provider key. Leave empty for a local endpoint that accepts keyless requests. |
 
-Open `output/eval.md` for pooled quality scores, case-level disagreements and Jaccard scores, stability across runs, and sequential per-draft latency. The report counts LLM fallbacks and scores their content flags separately from the operational failure reason. Malformed sample lines are logged in `output/eval/rejected.csv`.
+Shell values take precedence over `.env` in the working directory. Keep keys in the environment or the ignored local file.
+
+```powershell
+.\.venv\Scripts\python -m brasswork --input data --output output
+```
+
+Each run replaces five reports in its selected output folder.
+
+| File | What to look for |
+| --- | --- |
+| `rejected.csv` | Physical line number, available application ID and reason for each unusable line or losing duplicate ID. Blank lines count towards line numbers and are skipped. |
+| `superseded.csv` | Earlier submission IDs and their current replacements. |
+| `applications_current.jsonl` | The full current submissions used by the review app. |
+| `rule_checks.csv` | Per-area results and explanations using the catalog's `as_of` date. |
+| `drafts.jsonl` | One draft per current submission. Check `drafted_by` and `model` to confirm which drafts used the endpoint. A provider or validation failure can produce a marked offline fallback. |
+
+## Start the app and record a decision
+
+For the model run or the checked-in example, start the server from the repository root.
+
+```powershell
+.\.venv\Scripts\python -m brasswork.app --output output
+```
+
+For the offline run, use its folder instead.
+
+```powershell
+.\.venv\Scripts\python -m brasswork.app --output output-offline
+```
+
+Open [the local review queue](http://127.0.0.1:5000/). Search by name or application ID, or combine area, tag, review flag, rule result and decision filters. Open a submission to read the original answers, checks, draft and quoted evidence. Restart the server after refreshing its input. Stop it with Ctrl+C.
+
+Only a staff member can record a decision. Choose **Book an induction**, **Ask for more information** or **Decline**, enter your name, and save. A decline requires a reason. Saving appends a UTC-stamped entry to `decisions.db` in the selected output folder. Staff can revise an earlier decision, and rerunning the pipeline preserves its history.
+
+**Export decisions.csv** downloads the latest decision per reviewed application. **Export full history** includes earlier entries. Both include decisions for IDs that have since left the queue.
+
+Screen recording (up to 3 minutes) — **[TO FILL IN: recording link]**. A [walkthrough script](docs/review-app-recording.md) is available for recording.
+
+## Run tests
+
+```powershell
+.\.venv\Scripts\python -m pytest
+```
+
+## Run the evaluation
+
+Evaluate the deterministic drafter without credentials.
+
+```powershell
+.\.venv\Scripts\python -m brasswork.eval --input data --output output-offline --offline
+```
+
+With the model configured, compare both drafters on the same labelled cases over three passes.
+
+```powershell
+.\.venv\Scripts\python -m brasswork.eval --input data --output output --both --runs 3
+```
+
+Read `eval.md` in the selected output folder for tag and review-flag scores, disagreements by case, stability across runs, latency and fallback counts. Each run replaces that report. The evaluation logs malformed samples separately in `eval/rejected.csv`.
+
+## Model used
+
+- Provider/runtime and exact model ID for the submitted output — **[TO FILL IN]**
+- Run date and number of model drafts / offline fallbacks — **[TO FILL IN from the completed run]**
+
+## Local model (bonus)
+
+- Exact model ID, parameter count and quantisation — **[TO FILL IN]**
+- Runtime and version — **[TO FILL IN]**
+- CPU or GPU, RAM and GPU memory if applicable — **[TO FILL IN]**
+- Measured seconds per draft — **[TO FILL IN from the local evaluation]**
+- Local vs hosted results on `labelled_sample.jsonl` — **[TO FILL IN with both model IDs and scores from their evaluation reports]**
+
+## Repository layout
+
+| Path | Contents |
+| --- | --- |
+| `data/` | Supplied applications, area rules, labelled sample and data dictionary. |
+| `src/brasswork/` | CLI, ingestion, rule checks, evaluation, Flask app and decision storage. |
+| `src/brasswork/drafting/` | Offline drafter, model client and draft validation. |
+| `src/brasswork/templates/`, `src/brasswork/static/` | Review pages and their styles and scripts. |
+| `tests/` | Pytest coverage for the pipeline, drafters, evaluation and staff workflows. |
+| `output/` | Checked-in sample reports and the destination for the model-run commands above. |
+| `docs/` | Problem statement and recording script. |
+| `DESIGN.md`, `CHANGELOG.md` | Design choices and limits, and release history. |

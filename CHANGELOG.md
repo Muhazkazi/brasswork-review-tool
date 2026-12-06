@@ -1,32 +1,21 @@
 # Changelog
 
-## [Unreleased]
+## Unreleased
 
-### Fixed
+Changes after the v1.0 milestone will be listed here.
 
-- UTF-8 exports with a leading BOM work in the pipeline and evaluation.
-- Overnight windows and opening slots overlap across midnight, including Sunday into Monday.
-- Redacting email addresses in model input scales to long, unbroken words.
+## v1.0 (pending release)
 
-### Added
+- Added an OpenAI-compatible drafter with environment-based configuration, redaction, quote and tag validation, bounded retries, and a per-application offline fallback.
+- Added a labelled-sample evaluation for tag quality, review flags, individual disagreements, run-to-run stability, latency and fallback counts.
+- Added a local Flask queue with filtering, original submissions, area checks and clearly labelled drafts. The pipeline now writes `applications_current.jsonl` for staff review.
+- Added append-only staff decisions in SQLite, a required reason for declines, and CSV downloads for latest decisions and full history.
+- Fixed handling of leading UTF-8 BOMs in JSON and JSONL exports. Availability now handles overnight windows and opening slots across the week boundary. Email redaction handles long, unbroken text efficiently.
+- Documented setup, offline and model runs, staff review, evaluation, model inputs and known limitations.
 
-- A local Flask review queue supports filters, per-area checks, draft evidence, staff decision entry and CSV downloads for current decisions and full history.
+## v0.1
 
-- Staff decisions are recorded in a separate append-only SQLite history with reviewer names and UTC timestamps.
-
-- Pipeline runs preserve each current submission as received in `applications_current.jsonl` for staff review.
-
-- Evaluate labelled samples with the pipeline drafters and compare offline and model output side by side. The Markdown report includes tag and review accuracy, missed reviews, disagreements, repeatability and timing.
-
-- The CLI can draft reviewer notes through an OpenAI-compatible endpoint using a limited application payload. It validates evidence and tags, preserves local review findings, and falls back per application when a model request fails.
-
-- The offline pipeline writes one validated reviewer draft per current application to `drafts.jsonl`, with interest-based area suggestions, verbatim evidence, staff questions, and separate content and rule review reasons.
-
-- Area-specific age and named-guardian checks use date of birth on the export date. Required inductions expire at the start of their 12-month anniversary.
-- Availability checks compare weekly windows and opening hours in their IANA time zones and report the longest single overlap.
-- The CLI writes `rule_checks.csv` for every area requested on current applications. Unknown and closed areas receive only the area status check.
-
-- Run ingestion with `python -m brasswork --input <dir> --output <dir> [--offline]` to write both CSV reports and print line, validation, and matching counts.
-
-- Application ingestion validates each physical JSONL line and records all missing required fields in `rejected.csv`.
-- Ingestion rejects duplicate submission IDs and records earlier applications from the same person in `superseded.csv`. Offset-aware submission times and physical line numbers determine which submission is current.
+- Delivered the end-to-end offline pipeline with no network or credential dependency.
+- Added line-level validation, duplicate-ID handling, repeat-applicant matching and the `rejected.csv` and `superseded.csv` reports.
+- Added deterministic area, age, guardian, induction and time-zone-aware availability checks in `rule_checks.csv`.
+- Added validated offline reviewer notes in `drafts.jsonl` with interest tags, source quotes, staff questions and separate content and rule findings.
