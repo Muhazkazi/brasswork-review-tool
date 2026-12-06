@@ -10,10 +10,11 @@ import httpx
 
 def run_cli(tmp_path, monkeypatch, *flags):
     data = Path(__file__).resolve().parents[1] / "data"
-    (tmp_path / "areas.json").write_bytes((data / "areas.json").read_bytes())
+    (tmp_path / "areas.json").write_bytes(b"\xef\xbb\xbf" + (data / "areas.json").read_bytes())
     apps = [{"application_id": f"private-{i}", "requested_areas": ["TEXT"],
              "applicant": {"name": "Maker", "phone": "5550000"}, "experience": "I sew."} for i in range(5)]
-    (tmp_path / "applications.jsonl").write_text("\n".join(map(json.dumps, apps)), encoding="utf8")
+    (tmp_path / "applications.jsonl").write_text("\n".join(map(json.dumps, apps)), encoding="utf-8-sig",
+                                               newline="\r\n")
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("LLM_BASE_URL", "http://provider.invalid/v1")
     monkeypatch.setenv("LLM_MODEL", "fake-model")

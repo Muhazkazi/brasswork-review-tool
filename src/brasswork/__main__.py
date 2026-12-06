@@ -20,7 +20,7 @@ def main() -> None:
     with (args.output / "applications_current.jsonl").open("w", encoding="utf-8", newline="\n") as stream:
         for submission in result.current:
             stream.write(submission.source_line + "\n")
-    catalog = json.loads((args.input / "areas.json").read_text(encoding="utf-8"))
+    catalog = json.loads((args.input / "areas.json").read_text(encoding="utf-8-sig"))
     checks = write_rule_checks(result.current, catalog, args.output / "rule_checks.csv")
     if args.offline:
         area_ids = {area["area_id"] for area in catalog["areas"]}

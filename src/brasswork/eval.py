@@ -33,6 +33,8 @@ def read_samples(path: Path) -> tuple[list[Sample], list[Rejection]]:
     samples, rejected, seen = [], [], set()
     with path.open("rb") as stream:
         for number, line in enumerate(stream, start=1):
+            if number == 1:
+                line = line.removeprefix(b"\xef\xbb\xbf")
             if not line.strip():
                 continue
             sample_id = ""
@@ -252,7 +254,7 @@ def main(argv: list[str] | None = None) -> None:
 
     start = perf_counter()
     run_date = datetime.now().astimezone().isoformat(timespec="seconds")
-    catalog = json.loads((args.input / "areas.json").read_text(encoding="utf-8"))
+    catalog = json.loads((args.input / "areas.json").read_text(encoding="utf-8-sig"))
     area_names = {area["area_id"]: area["name"] for area in catalog["areas"]}
     samples, rejected = read_samples(args.input / "labelled_sample.jsonl")
     # Keep the labelled-sample rejection log separate from pipeline ingestion.

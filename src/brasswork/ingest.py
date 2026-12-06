@@ -71,7 +71,7 @@ def _read_applications(path: Path) -> tuple[int, list[Submission], list[Rejectio
     rejections = []
     number = 0
     # Decode bad bytes reversibly so one malformed line cannot break buffered reads.
-    with path.open(encoding="utf-8", errors="surrogateescape") as source:
+    with path.open(encoding="utf-8-sig", errors="surrogateescape") as source:
         for number, raw in enumerate(source, start=1):
             # Empty and whitespace-only lines are separators. Count them for line numbers.
             if not raw.strip():

@@ -57,12 +57,16 @@ named field (experience, project_idea or availability.notes). Respect negation. 
 reasons may describe content needing human clarification. Never invent rule findings."""
 
 
+# Start once per token so a long word without an @ is scanned only once.
+_EMAIL = re.compile(r"(?<![\w.+-])[\w.+-]+@[\w.-]+\.[\w-]+")
+
+
 def _private_text(application: dict) -> re.Pattern:
     """Also withhold known identifiers if the applicant repeats them in prose."""
     values = [application["application_id"]]
     names = set()
     patterns = [
-        r"[\w.+-]+@[\w.-]+\.[\w-]+",
+        _EMAIL.pattern,
         r"(?<!\w)\+?\d(?:[ ().-]*\d){6,14}(?!\w)",
     ]
     for key in ("applicant", "guardian", "emergency_contact"):
@@ -90,6 +94,8 @@ def build_payload(application: dict, area_names: dict[str, str], index: int, mod
     """Construct the entire public request from an allowlist, before adding HTTP auth."""
     private = _private_text(application)
     fields = {key: private.sub("[redacted]", value) for key, value in source_fields(application).items()}
+    # A known identifier can consume the beginning of an email token.
+    fields = {key: _EMAIL.sub("[redacted]", value) if "@" in value else value for key, value in fields.items()}
     data = {
         "application_id": f"case-{index}", **fields,
         "requested_areas": [{"area_id": key, "name": area_names[key]}

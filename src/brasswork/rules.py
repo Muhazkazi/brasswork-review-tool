@@ -119,11 +119,12 @@ def _interval(day, start, end, zone: ZoneInfo, monday: date) -> tuple[datetime, 
     if day not in _DAYS:
         raise ValueError("Invalid weekday")
     start_time, end_time = _clock(start), _clock(end)
-    if end_time <= start_time:
+    if end_time == start_time:
         raise ValueError("End time must be after start time")
     local_day = monday + timedelta(days=_DAYS.index(day))
+    end_day = local_day + timedelta(days=1) if end_time < start_time else local_day
     return (datetime.combine(local_day, start_time, zone).astimezone(UTC),
-            datetime.combine(local_day, end_time, zone).astimezone(UTC))
+            datetime.combine(end_day, end_time, zone).astimezone(UTC))
 
 
 def check_availability(availability: dict, area: dict, slot_timezone: str, as_of: date) -> tuple[str, str]:
@@ -179,7 +180,7 @@ def write_rule_checks(current: Iterable[Submission], catalog_path: Path | dict, 
     """Write the CSV and return the same findings grouped by application."""
     catalog = catalog_path
     if isinstance(catalog_path, Path):
-        with catalog_path.open(encoding="utf-8") as source:
+        with catalog_path.open(encoding="utf-8-sig") as source:
             catalog = json.load(source)
     columns = ("application_id", "area_id", "check", "result", "detail")
     checks_by_id = defaultdict(list)

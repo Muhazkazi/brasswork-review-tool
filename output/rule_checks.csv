@@ -760,7 +760,7 @@ APP-86459,METAL,availability,pass,Best overlap 120 minutes (60 required)
 APP-14580,TEXT,area_open,pass,Area is open
 APP-14580,TEXT,age,pass,"Age 45, meets age requirement"
 APP-14580,TEXT,induction,fail,No IND-TEXT on record
-APP-14580,TEXT,availability,unclear,End time must be after start time
+APP-14580,TEXT,availability,pass,Best overlap 150 minutes (60 required)
 APP-24305,ELEC,area_open,pass,Area is open
 APP-24305,ELEC,age,pass,"Age 36, meets age requirement"
 APP-24305,ELEC,induction,fail,No IND-ELEC on record
