@@ -80,6 +80,17 @@ def test_windows_are_not_summed_across_a_slot():
     assert result == "fail" and "30 minutes" in detail
 
 
+@pytest.mark.parametrize(("win", "slot", "minutes"), [
+    (window("Sun", "23:30", "01:15"), ("Mon", "00:15", "02:00"), 60),
+    (window("Mon", "00:15", "02:00"), ("Sun", "23:30", "01:14"), 59),
+    (window("Sat", "22:00", "01:30"), ("Sat", "23:30", "01:00"), 90),
+])
+def test_overnight_windows_and_slots(win, slot, minutes):
+    result, detail = availability([win], [slot])
+    assert result == ("pass" if minutes >= 60 else "fail")
+    assert f"Best overlap {minutes} minutes" in detail
+
+
 @pytest.mark.parametrize(("zone", "win", "slot"), [
     ("Europe/London", window("Sun", "18:00", "20:00"), ("Mon", "00:15", "01:15")),
     ("Asia/Tokyo", window("Mon", "01:00", "02:00"), ("Sun", "21:30", "22:30")),
@@ -108,7 +119,6 @@ def test_reference_date_determines_dst_offset():
     ("UTC", [window("Tues", "12:00", "14:00")], "Invalid weekday"),
     ("UTC", [window("Tue", "25:00", "26:00")], "Invalid time"),
     ("UTC", [window("Tue", "12:00", "12:00")], "after start"),
-    ("UTC", [window("Tue", "23:00", "01:00")], "after start"),
     ("UTC", [window("Tue", "12:30", "14:00"), None], "Invalid availability window"),
 ])
 def test_invalid_availability_is_unclear_even_after_a_valid_window(zone, windows, reason):

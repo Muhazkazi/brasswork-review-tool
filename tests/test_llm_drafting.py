@@ -52,6 +52,15 @@ def test_contact_redaction_preserves_other_words_in_interest_text():
     assert data["experience"] == "[redacted] is planning a quilt. Reach me at [redacted] or [redacted]."
 
 
+def test_long_unbroken_word_and_adjacent_contact_details():
+    word = "x" * 100_000
+    app = {"application_id": "app-long", "applicant": {"name": "Sam Maker"},
+           "requested_areas": [], "experience": f"{word} Sam Maker.alt@example.org"}
+    payload = build_payload(app, {}, 1, "model")
+    body = json.loads(payload["messages"][1]["content"].splitlines()[1])
+    assert body["experience"] == f"{word} [redacted][redacted]"
+
+
 APP = {"application_id": "PRIVATE-ID", "requested_areas": ["TEXT"], "experience": "I sew quilts.",
        "project_idea": "A jacket.", "availability": {"notes": "Weekends"}}
 AREAS = {"TEXT": "Textiles studio", "WOOD": "Woodshop"}

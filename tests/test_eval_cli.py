@@ -70,6 +70,18 @@ def test_both_scores_each_run_and_compares_the_same_cases(tmp_path, monkeypatch)
     assert "∅ / true (runs 2)" in md and "| private-sample | 100.00% | 50.00% |" in md
 
 
+def test_accepts_initial_utf8_signature_only_at_start_of_file(tmp_path):
+    encoded = json.dumps(sample("first")).encode("utf-8-sig")
+    args = setup_input(tmp_path, [encoded, encoded, json.dumps(sample("last")).encode()])
+    catalog = tmp_path / "areas.json"
+    catalog.write_bytes(b"\xef\xbb\xbf" + catalog.read_bytes())
+    main([*args, "--offline", "--runs", "1"])
+    assert "| Sample size | 2 |" in (tmp_path / "eval.md").read_text(encoding="utf-8")
+    with (tmp_path / "eval" / "rejected.csv").open(newline="") as stream:
+        rejected, = csv.DictReader(stream)
+    assert rejected["line_number"] == "2" and "BOM" in rejected["reason"]
+
+
 def test_llm_fallback_reports_failure_and_scores_only_content_flags(tmp_path, monkeypatch):
     args = setup_input(tmp_path, [json.dumps(sample("clear")).encode(),
                                 json.dumps(dict(sample("empty"), experience="", expected_needs_review=True)).encode()])

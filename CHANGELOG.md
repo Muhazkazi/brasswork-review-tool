@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- UTF-8 exports with a leading BOM work in the pipeline and evaluation.
+- Overnight windows and opening slots overlap across midnight, including Sunday into Monday.
+- Redacting email addresses in model input scales to long, unbroken words.
+
 ### Added
 
 - A local Flask review queue supports filters, per-area checks, draft evidence, staff decision entry and CSV downloads for current decisions and full history.
