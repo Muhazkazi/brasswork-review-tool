@@ -147,11 +147,37 @@ def test_transient_or_invalid_response_retried_once(first, monkeypatch):
     assert not draft["needs_review"]
 
 
-def test_429_honors_retry_after(monkeypatch):
-    sleeps = []
-    monkeypatch.setattr(llm.time, "sleep", sleeps.append)
-    draft, requests = run_mock(httpx.Response(429, headers={"Retry-After": "3"}), completion(json.dumps(reply())))
-    assert len(requests) == 2 and sleeps == [3] and draft["drafted_by"] == "llm"
+@pytest.mark.parametrize("headers,delay", [
+    ({"Retry-After": "65"}, 65),
+    ({"Retry-After": "65", "x-ratelimit-reset-tokens": "1m10s", "x-ratelimit-remaining-tokens": "0"}, 70),
+    ({"x-ratelimit-reset-requests": "2m59.56s"}, 179.56),
+])
+def test_429_honors_retry_and_reset_headers_without_a_cap(monkeypatch, capsys, headers, delay):
+    from brasswork.drafting import rate_limit
+    now = [0.0]
+    waits = []
+    def advance(condition, seconds):
+        waits.append(seconds)
+        now[0] += seconds
+    monkeypatch.setattr(rate_limit.time, "monotonic", lambda: now[0])
+    monkeypatch.setattr(rate_limit.Condition, "wait", advance)
+    draft, requests = run_mock(httpx.Response(429, headers=headers), completion(json.dumps(reply())))
+    assert waits == [delay] and len(requests) == 2 and draft["drafted_by"] == "llm"
+    assert f"rate limited, waiting {llm.math.ceil(delay)} s" in capsys.readouterr().err
+
+
+def test_daily_quota_stops_subsequent_calls(capsys):
+    limiter = llm.RateLimiter()
+    calls = []
+    def daily(request):
+        calls.append(request)
+        return httpx.Response(429, json={"error": {"message": "Rate limit reached on tokens per day (TPD)"}})
+    with httpx.Client(transport=httpx.MockTransport(daily)) as client:
+        first, second = [draft_one(APP, i, AREAS, (), SETTINGS, client, limiter=limiter) for i in (1, 2)]
+    assert len(calls) == 1
+    assert first["review_reasons"][-1] == "fallback: http 429 (daily quota exhausted)"
+    assert second["review_reasons"][-1] == "fallback: daily quota exhausted"
+    assert capsys.readouterr().err.count("stopping API calls") == 1
 
 
 @pytest.mark.parametrize("bad", [completion("not JSON"), completion(json.dumps(reply(needs_review="false"))),

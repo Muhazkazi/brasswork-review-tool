@@ -15,6 +15,7 @@ import httpx
 
 from ..ingest import Submission, requested_areas
 from .offline import draft_application
+from .rate_limit import RateLimiter
 from .schema import ALLOWED_TAGS, is_source_quote, screen_draft, source_fields
 
 
@@ -242,9 +243,11 @@ def _retry_delay(response: httpx.Response) -> float:
 
 
 def draft_one(application: dict, index: int, area_names: dict[str, str], checks,
-              settings: Settings, client: httpx.Client, *, attempts: list | None = None) -> dict:
+              settings: Settings, client: httpx.Client, *, attempts: list | None = None,
+              limiter: RateLimiter | None = None) -> dict:
     baseline = draft_application(application, area_names.keys(), checks)
     attempts = [] if attempts is None else attempts
+    limiter = limiter or RateLimiter()
     cause = "endpoint or model not configured"
     if settings.base_url and settings.model:
         payload = build_payload(application, area_names, index, settings.model)
@@ -252,6 +255,9 @@ def draft_one(application: dict, index: int, area_names: dict[str, str], checks,
         headers = {"Authorization": f"Bearer {settings.api_key}"} if settings.api_key else {}
         endpoint = settings.base_url.rstrip("/") + "/chat/completions"
         for attempt in range(2):
+            if not limiter.wait():
+                cause = "daily quota exhausted"
+                break
             record = {}
             attempts.append(record)
             delay = 0.0
@@ -280,7 +286,11 @@ def draft_one(application: dict, index: int, area_names: dict[str, str], checks,
                     return draft
                 cause = f"http {response.status_code}"
                 retry = response.status_code in {408, 425, 429} or response.is_server_error
-                delay = _retry_delay(response)
+                if response.status_code == 429:
+                    if limiter.limited(response.headers, body, groq=settings.base_url.startswith("https://api.groq.com/")):
+                        cause, retry = "http 429 (daily quota exhausted)", False
+                else:
+                    delay = _retry_delay(response)
             except httpx.InvalidURL:
                 cause, retry = "invalid endpoint", False
             except httpx.TimeoutException:
@@ -326,12 +336,13 @@ def print_summary(records: list[dict]) -> None:
 
 def draft_results(current: list[Submission], area_names: dict[str, str], checks: dict) -> Iterator[DraftResult]:
     settings = Settings.load()
+    limiter = RateLimiter()
     with httpx.Client(timeout=settings.timeout, trust_env=False) as client:
         def draft_indexed(item: tuple[int, Submission]) -> DraftResult:
             index, submission = item
             attempts = []
             draft = draft_one(submission.application, index, area_names, checks[submission.application_id],
-                              settings, client, attempts=attempts)
+                              settings, client, attempts=attempts, limiter=limiter)
             return DraftResult(draft, attempts)
 
         with ThreadPoolExecutor(max_workers=settings.concurrency) as pool:
