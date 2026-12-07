@@ -13,7 +13,7 @@ from brasswork.app import create_app
 @pytest.fixture
 def output(tmp_path):
     apps = [
-        {"application_id": " A/1 ", "applicant": {"name": "Alex Maker"}, "requested_areas": [" WOOD ", None],
+        {"application_id": " A/1 ", "applicant": {"name": "Alex Maker"}, "requested_areas": [" wood ", None, "WOOD", "METAL"],
          "project_idea": "<script>book()</script>"},
         {"application_id": "B", "applicant": {"name": "Bo Maker"}, "requested_areas": ["TEXT"]},
     ]
@@ -27,7 +27,8 @@ def output(tmp_path):
         (tmp_path / filename).write_text("\n".join(map(json.dumps, records)), encoding="utf-8")
     (tmp_path / "rule_checks.csv").write_text(
         "application_id,area_id,check,result,detail\nA/1,WOOD,age,unclear,Missing DOB\n"
-        "A/1,WOOD,induction,fail,Missing induction\nB,TEXT,area_open,pass,Open\n", encoding="utf-8")
+        "A/1,WOOD,induction,fail,Missing induction\nA/1,WOOD,age,unclear,Missing DOB\n"
+        "A/1,METAL,area_open,pass,Open\nB,TEXT,area_open,pass,Open\n", encoding="utf-8")
     (tmp_path / "superseded.csv").write_text("application_id,replaced_by\nold,A/1\n", encoding="utf-8")
     (tmp_path / "rejected.csv").write_text('line_number,application_id,reason\n3,,"bad\nline"\n', encoding="utf-8")
     return tmp_path
@@ -60,6 +61,7 @@ def download(client, filename):
 
 def test_queue_filters_and_draft_escape(client):
     listing = client.get("/").get_data(as_text=True)
+    assert "<td>WOOD, METAL</td>" in listing
     assert "2 current · 1 superseded · 1 rejected" in listing
     for filters in [{"q": "aLeX"}, {"q": "a/1"}, {"area": "WOOD"}, {"tag": "woodworking"},
                     {"rule": "fail"}, {"rule": "unclear"}, {"needs_review": "true"}]:
@@ -70,6 +72,8 @@ def test_queue_filters_and_draft_escape(client):
         assert "Bo Maker" in page and "Alex Maker" not in page
     assert b"0 matching applications" in client.get("/?rule=pass&tag=woodworking").data
     page = detail(client)
+    assert page.count("Missing DOB") == 1 and page.index("<h3>WOOD</h3>") < page.index("<h3>METAL</h3>")
+    assert " wood " in page
     assert "AI-generated DRAFT, not a decision" in page and "A rule check failed" in page
     assert "&lt;script&gt;book()&lt;/script&gt;" in page and "&lt;b&gt;summary&lt;/b&gt;" in page
     assert "Missing DOB" in page and "Missing induction" in page

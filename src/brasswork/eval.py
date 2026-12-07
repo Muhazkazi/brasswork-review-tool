@@ -14,7 +14,7 @@ from time import perf_counter
 from .drafting.offline import draft_application
 from .drafting.schema import ALLOWED_TAGS
 from .eval_metrics import Confusion, Labels, confusion, jaccard, latency, stability, tag_scores
-from .ingest import Rejection, write_rejections
+from .ingest import Rejection, normalize_area_id, write_rejections
 
 
 @dataclass
@@ -255,7 +255,7 @@ def main(argv: list[str] | None = None) -> None:
     start = perf_counter()
     run_date = datetime.now().astimezone().isoformat(timespec="seconds")
     catalog = json.loads((args.input / "areas.json").read_text(encoding="utf-8-sig"))
-    area_names = {area["area_id"]: area["name"] for area in catalog["areas"]}
+    area_names = {normalize_area_id(area["area_id"]): area["name"] for area in catalog["areas"]}
     samples, rejected = read_samples(args.input / "labelled_sample.jsonl")
     # Keep the labelled-sample rejection log separate from pipeline ingestion.
     log_dir = args.output / "eval"

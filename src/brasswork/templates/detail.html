@@ -14,9 +14,9 @@
 <nav class="actions sections" aria-label="Application sections"><a href="#submission">Submission</a><a href="#rules">Rule results</a><a href="#draft">Draft</a><a href="#decision">Record decision</a><a href="#history">History</a></nav>
 <section id="submission" class="panel"><h2>Application as submitted</h2>{{ show(case.source) }}</section>
 <section id="rules" class="panel"><h2>Rule results</h2>
-  {% for area, rows in case.checks|groupby('area_id', case_sensitive=true) %}
+  {% for area, rows in case.checks.items() %}
   <h3>{{ area }}</h3><div class="scroll"><table><thead><tr><th>Check</th><th>Result</th><th>Detail</th></tr></thead>
-  <tbody>{% for row in rows %}<tr><th scope="row">{{ row.check }}</th><td><span class="result {{ row.result }}">{{ row.result }}</span></td><td>{{ row.detail }}</td></tr>{% endfor %}</tbody></table></div>
+  <tbody>{% for row in rows.values() %}<tr><th scope="row">{{ row.check }}</th><td><span class="result {{ row.result }}">{{ row.result }}</span></td><td>{{ row.detail }}</td></tr>{% endfor %}</tbody></table></div>
   {% else %}<p>No rule checks available.</p>{% endfor %}
 </section>
 <section id="draft" class="panel draft"><h2>AI-generated DRAFT, not a decision</h2>

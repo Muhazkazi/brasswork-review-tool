@@ -223,3 +223,12 @@ def test_clean_book_project_and_verbatim_evidence_pass_without_repairs():
                   evidence=[{"field": "project_idea", "quote": "crafts in decline"}])
     draft, (request,) = run_mock(completion(json.dumps(model)), app=app)
     assert draft == dict(model, application_id=APP["application_id"], model=SETTINGS.model)
+
+
+def test_request_uses_each_normalized_area_once_in_submission_order():
+    app = dict(APP, requested_areas=[" wood ", "TEXT", "WOOD", "text"])
+    draft, (request,) = run_mock(completion(json.dumps(reply())), app=app)
+    content = json.loads(request.content)["messages"][1]["content"]
+    assert json.loads(content.splitlines()[1])["requested_areas"] == [
+        {"area_id": key, "name": AREAS[key]} for key in ("WOOD", "TEXT")]
+    assert draft["suggested_areas"] == reply()["suggested_areas"]

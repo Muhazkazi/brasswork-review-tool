@@ -11,7 +11,7 @@ from pathlib import Path
 
 import httpx
 
-from ..ingest import Submission
+from ..ingest import Submission, requested_areas
 from .offline import draft_application
 from .schema import ALLOWED_TAGS, is_source_quote, screen_draft, source_fields
 from .verdicts import VERDICT_REASON, without_verdicts
@@ -102,7 +102,7 @@ def build_payload(application: dict, area_names: dict[str, str], index: int, mod
     data = {
         "application_id": f"case-{index}", **fields,
         "requested_areas": [{"area_id": key, "name": area_names[key]}
-                            for key in application["requested_areas"] if key in area_names],
+                            for key in requested_areas(application) if key in area_names],
     }
     # Literal angle brackets in applicant text cannot close the outer delimiter.
     encoded = json.dumps(data, ensure_ascii=True).replace("<", r"\u003c").replace(">", r"\u003e")
@@ -182,7 +182,7 @@ def draft_one(application: dict, index: int, area_names: dict[str, str], checks,
         payload = build_payload(application, area_names, index, settings.model)
         headers = {"Authorization": f"Bearer {settings.api_key}"} if settings.api_key else {}
         endpoint = settings.base_url.rstrip("/") + "/chat/completions"
-        requested_ids = area_names.keys() & application["requested_areas"]
+        requested_ids = area_names.keys() & requested_areas(application).keys()
         for attempt in range(2):
             delay = 0.0
             try:

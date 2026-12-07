@@ -15,6 +15,7 @@ class Submission:
     line_number: int
     application: dict
     source_line: str = field(repr=False, default="")
+    area_requests: dict[str, list[str]] = field(default_factory=dict, repr=False)
 
     @property
     def application_id(self) -> str:
@@ -37,12 +38,28 @@ def _invalid_constant(value: str):
     raise ValueError(f"{value} is not a JSON number")
 
 
-def _validate(record: dict) -> str:
+def normalize_area_id(raw: object) -> str:
+    return _text(raw).upper()
+
+
+def requested_areas(application: dict) -> dict[str, list[str]]:
+    """Ordered canonical IDs, with distinct submitted spellings that differ."""
+    result = {}
+    values = application.get("requested_areas")
+    if isinstance(values, list):
+        for raw in values:
+            area_id = normalize_area_id(raw)
+            if area_id:
+                variants = result.setdefault(area_id, [])
+                if raw != area_id and raw not in variants:
+                    variants.append(raw)
+    return result
+
+
+def _validate(record: dict, areas: dict[str, list[str]]) -> str:
     applicant = record.get("applicant")
     if not isinstance(applicant, dict):
         applicant = {}
-    areas = record.get("requested_areas")
-    area_ids = [_text(area) for area in areas if _text(area)] if isinstance(areas, list) else []
 
     missing = []
     if not _text(record.get("application_id")):
@@ -51,13 +68,13 @@ def _validate(record: dict) -> str:
         missing.append("applicant name")
     if not (_text(applicant.get("email")) or _text(applicant.get("phone"))):
         missing.append("contact (email or phone)")
-    if not area_ids:
+    if not areas:
         missing.append("requested_areas (a list containing at least one non-blank area ID)")
     if missing:
         return "Missing or invalid: " + ", ".join(missing)
 
     record["application_id"] = _text(record["application_id"])
-    record["requested_areas"] = area_ids
+    record["requested_areas"] = list(areas)
     availability = record.get("availability")
     if not isinstance(availability, dict):
         availability = record["availability"] = {}
@@ -86,11 +103,12 @@ def _read_applications(path: Path) -> tuple[int, list[Submission], list[Rejectio
             if not isinstance(record, dict):
                 rejections.append(Rejection(number, "", "Expected a JSON object"))
                 continue
-            reason = _validate(record)
+            areas = requested_areas(record)
+            reason = _validate(record, areas)
             if reason:
                 rejections.append(Rejection(number, _text(record.get("application_id")), reason))
             else:
-                submissions.append(Submission(number, record, raw.rstrip("\r\n")))
+                submissions.append(Submission(number, record, raw.rstrip("\r\n"), areas))
     return number, submissions, rejections
 
 

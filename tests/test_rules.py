@@ -149,11 +149,13 @@ def test_cli_checks_every_requested_area_on_the_current_submission(tmp_path, mon
     catalog_file = Path(__file__).resolve().parents[1] / "data" / "areas.json"
     catalog = json.loads(catalog_file.read_text(encoding="utf-8"))
     catalog["as_of"] = "2024-12-01"
+    next(area for area in catalog["areas"] if area["area_id"] == "METAL")["area_id"] = "Metal"
     (tmp_path / "areas.json").write_text(json.dumps(catalog), encoding="utf-8")
     applicant = {"name": "Maker", "phone": "5550100", "date_of_birth": "2008-12-01"}
     current = {
         "application_id": "CURRENT", "applicant": applicant, "submitted_at": "2024-11-10T10:00:00Z",
-        "requested_areas": ["LASER", "UNKNOWN", "WOOD", "METAL"], "guardian": {"name": "Parent"},
+        "requested_areas": ["LASER", "UNKNOWN", "WOOD", " metal ", "METAL", "WOOD", "metal"],
+        "guardian": {"name": "Parent"},
         "inductions": [{"induction": "IND-WOOD", "completed_on": "2024-01-01"}],
         "availability": {"timezone": "Asia/Kolkata", "windows": [window("Tue", "18:00", "19:00")]},
     }
@@ -179,6 +181,8 @@ def test_cli_checks_every_requested_area_on_the_current_submission(tmp_path, mon
     assert "closed" in rows[0]["detail"]
     assert rows[1]["detail"] == "area_id not in areas.json"
     assert "Age 16" in rows[3]["detail"]
+    assert rows[2]["detail"] == "Area is open"
+    assert rows[6]["detail"] == "Area is open (submitted as ' metal ', 'metal')"
     drafts = [json.loads(line) for line in (output / "drafts.jsonl").read_text(encoding="utf-8").splitlines()]
     assert [draft["application_id"] for draft in drafts] == ["CURRENT"]
     assert sum(r.startswith("rules:") for r in drafts[0]["review_reasons"]) == sum(

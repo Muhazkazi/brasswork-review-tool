@@ -11,7 +11,7 @@ from functools import cache
 from pathlib import Path
 from zoneinfo import ZoneInfo, available_timezones
 
-from .ingest import Submission
+from .ingest import Submission, normalize_area_id, requested_areas
 
 
 def _date(value: object) -> date | None:
@@ -173,19 +173,20 @@ def check_availability(availability: dict, area: dict, slot_timezone: str, as_of
 
 def rule_rows(current: Iterable[Submission], catalog: dict) -> Iterator[tuple[str, str, str, str, str]]:
     as_of = date.fromisoformat(catalog["as_of"])
-    areas = {area["area_id"]: area for area in catalog["areas"]}
+    areas = {normalize_area_id(area["area_id"]): area for area in catalog["areas"]}
     for submission in current:
         application = submission.application
         app_id = submission.application_id
-        for area_id in application["requested_areas"]:
+        for area_id, variants in (submission.area_requests or requested_areas(application)).items():
+            original = f" (submitted as {', '.join(map(repr, variants))})" if variants else ""
             area = areas.get(area_id)
             if area is None:
-                yield app_id, area_id, "area_open", "fail", "area_id not in areas.json"
+                yield app_id, area_id, "area_open", "fail", "area_id not in areas.json" + original
                 continue
             if area["status"] != "open":
-                yield app_id, area_id, "area_open", "fail", f"Area status is {area['status']}"
+                yield app_id, area_id, "area_open", "fail", f"Area status is {area['status']}" + original
                 continue
-            yield app_id, area_id, "area_open", "pass", "Area is open"
+            yield app_id, area_id, "area_open", "pass", "Area is open" + original
             yield app_id, area_id, "age", *check_age(application, area, as_of)
             yield app_id, area_id, "induction", *check_induction(application, area, as_of)
             availability = application["availability"]

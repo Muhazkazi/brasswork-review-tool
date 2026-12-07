@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from .drafting.offline import draft_application
-from .ingest import ingest
+from .ingest import ingest, normalize_area_id
 from .rules import write_rule_checks
 
 
@@ -23,12 +23,12 @@ def main() -> None:
     catalog = json.loads((args.input / "areas.json").read_text(encoding="utf-8-sig"))
     checks = write_rule_checks(result.current, catalog, args.output / "rule_checks.csv")
     if args.offline:
-        area_ids = {area["area_id"] for area in catalog["areas"]}
+        area_ids = {normalize_area_id(area["area_id"]) for area in catalog["areas"]}
         drafts = (draft_application(s.application, area_ids, checks[s.application_id]) for s in result.current)
     else:
         from .drafting.llm import draft_applications
 
-        area_names = {area["area_id"]: area["name"] for area in catalog["areas"]}
+        area_names = {normalize_area_id(area["area_id"]): area["name"] for area in catalog["areas"]}
         drafts = draft_applications(result.current, area_names, checks)
     with (args.output / "drafts.jsonl").open("w", encoding="utf-8", newline="\n") as stream:
         for draft in drafts:
