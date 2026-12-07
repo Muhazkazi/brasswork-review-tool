@@ -120,7 +120,7 @@ def _interval(day, start, end, zone: ZoneInfo, monday: date) -> tuple[datetime, 
         raise ValueError("Invalid weekday")
     start_time, end_time = _clock(start), _clock(end)
     if end_time == start_time:
-        raise ValueError("End time must be after start time")
+        raise ValueError("Window must be shorter than 24 hours")
     local_day = monday + timedelta(days=_DAYS.index(day))
     end_day = local_day + timedelta(days=1) if end_time < start_time else local_day
     return (datetime.combine(local_day, start_time, zone).astimezone(UTC),
@@ -137,8 +137,13 @@ def check_availability(availability: dict, area: dict, slot_timezone: str, as_of
             raise ValueError("No availability windows")
 
         slots = [_interval(*slot, area_zone, monday) for slot in area["open_slots"]]
-        best = 0
-        for window in windows:
+    except ValueError as exc:
+        return "unclear", str(exc)
+
+    best = 0
+    problems = []
+    for window in windows:
+        try:
             if not isinstance(window, dict):
                 raise ValueError("Invalid availability window")
             # A Monday slot in the area's week can be Sunday for the applicant
@@ -147,12 +152,23 @@ def check_availability(availability: dict, area: dict, slot_timezone: str, as_of
             for week in (-1, 0, 1):
                 start, end = _interval(window.get("day"), window.get("from"), window.get("to"),
                                        applicant_zone, monday + timedelta(weeks=week))
-                for opens, closes in slots:
-                    overlap = min(end, closes) - max(start, opens)
-                    best = max(best, overlap // timedelta(minutes=1))
-    except ValueError as exc:
-        return "unclear", str(exc)
-    return ("pass" if best >= 60 else "fail"), f"Best overlap {best} minutes (60 required)"
+                overlap = max((min(end, closes) - max(start, opens) for opens, closes in slots),
+                              default=timedelta(0))
+                if end - start >= timedelta(days=1):
+                    # A clock change can extend an otherwise valid local window.
+                    if week == 0 or overlap > timedelta(0):
+                        problems.append("Window must be shorter than 24 hours")
+                    continue
+                best = max(best, overlap // timedelta(minutes=1))
+        except ValueError as exc:
+            problems.append(str(exc))
+    detail = f"Best overlap {best} minutes (60 required)"
+    if problems:
+        issue = "; ".join(dict.fromkeys(problems))
+        if best < 60:
+            return "unclear", issue
+        detail += f". Ignored invalid windows: {issue}"
+    return ("pass" if best >= 60 else "fail"), detail
 
 
 def rule_rows(current: Iterable[Submission], catalog: dict) -> Iterator[tuple[str, str, str, str, str]]:

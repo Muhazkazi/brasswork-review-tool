@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Availability now passes when any valid window proves 60 minutes of overlap and reports problems with ignored windows.
 - Online and offline drafts now remove applicant verdicts from summaries, area reasons, staff questions and review reasons, and flag the draft for human review. An emptied model summary triggers the application's offline draft. Verbatim applicant evidence is preserved.
 
 ## v1.0 (pending release)
