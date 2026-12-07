@@ -8,3 +8,6 @@ __pycache__/
 *.db-shm
 *.db-wal
 *.egg-info/
+drafts.partial.jsonl
+draft_attempts.jsonl
+drafts.jsonl.tmp

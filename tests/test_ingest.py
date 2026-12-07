@@ -189,7 +189,7 @@ def test_offline_cli_counts_physical_lines_and_rewrites_all_reports(tmp_path, mo
         "Total API calls: 0 for 1 applications", "Lines read: 5", "Valid: 2", "Rejected: 2", "Superseded: 0", "Current: 1"
     ]
     assert {path.name for path in dest.iterdir()} == {
-        "applications_current.jsonl", "drafts.jsonl", "rule_checks.csv", "rejected.csv", "superseded.csv"}
+        "applications_current.jsonl", "drafts.partial.jsonl", "drafts.jsonl", "rule_checks.csv", "rejected.csv", "superseded.csv"}
     assert (dest / "applications_current.jsonl").read_text(encoding="utf-8") == record + "\n"
     draft = json.loads((dest / "drafts.jsonl").read_text(encoding="utf-8"))
     assert draft["application_id"] == "APP-1" and draft["needs_review"]

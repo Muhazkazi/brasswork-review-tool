@@ -6,8 +6,8 @@ import os
 import re
 import time
 from collections import Counter
-from collections.abc import Iterator, Set
-from concurrent.futures import ThreadPoolExecutor
+from collections.abc import Callable, Iterator, Set
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -339,21 +339,44 @@ def print_summary(records: list[dict], applications: int) -> None:
         print(f"Total tokens reported: {sum(reported)} ({len(reported)}/{len(attempts)} calls reported usage)")
 
 
-def draft_results(current: list[Submission], area_names: dict[str, str], checks: dict) -> Iterator[DraftResult]:
-    settings = Settings.load()
+def run_drafts(current: list[Submission], area_names: dict[str, str], checks: dict, settings: Settings,
+               skip: set[str], finished: Callable[[DraftResult], None]) -> None:
     limiter = RateLimiter()
     with httpx.Client(timeout=settings.timeout, trust_env=False) as client:
-        def draft_indexed(item: tuple[int, Submission]) -> DraftResult:
-            index, submission = item
+        def draft_indexed(index: int, submission: Submission) -> None:
             attempts = []
             draft = draft_one(submission.application, index, area_names, checks[submission.application_id],
                               settings, client, attempts=attempts, limiter=limiter)
-            return DraftResult(draft, attempts)
+            finished(DraftResult(draft, attempts))
 
-        with ThreadPoolExecutor(max_workers=settings.concurrency) as pool:
-            yield from pool.map(draft_indexed, enumerate(current, start=1))
+        items = ((i, s) for i, s in enumerate(current, start=1) if s.application_id not in skip)
+        pool = ThreadPoolExecutor(max_workers=settings.concurrency)
+        pending = set()
+        try:
+            while True:
+                while len(pending) < settings.concurrency:
+                    item = next(items, None)
+                    if item is None:
+                        break
+                    pending.add(pool.submit(draft_indexed, *item))
+                if not pending:
+                    break
+                # A bounded wait also lets Windows deliver Ctrl+C during a shared cooldown.
+                done, pending = wait(pending, timeout=0.2, return_when=FIRST_COMPLETED)
+                for future in done:
+                    future.result()
+        finally:
+            limiter.cancel()
+            pool.shutdown(wait=True, cancel_futures=True)
 
 
 def draft_applications(current: list[Submission], area_names: dict[str, str], checks: dict) -> Iterator[dict]:
-    for result in draft_results(current, area_names, checks):
-        yield result.draft
+    """Return drafts in source order for callers that do not need checkpoints."""
+    completed = {}
+
+    def remember(item: DraftResult):
+        completed[item.draft["application_id"]] = item.draft
+
+    run_drafts(current, area_names, checks, Settings.load(), set(), remember)
+    for submission in current:
+        yield completed[submission.application_id]

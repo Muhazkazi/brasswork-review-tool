@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Completed drafts are flushed to a resumable checkpoint. Interrupted runs retain saved work, and final drafts publish atomically in original application order.
+
 - Deterministic draft validation failures use no retries. Run summaries report actual calls against the number of applications.
 
 - Workers share 429 cooldowns from retry and reset headers, and a daily-quota response stops further API calls for the run.

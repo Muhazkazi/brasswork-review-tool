@@ -22,7 +22,9 @@ def run_cli(tmp_path, monkeypatch, *flags):
     monkeypatch.setattr(sys, "argv", ["brasswork", "--input", ".", "--output", "output", *flags])
     runpy.run_module("brasswork", run_name="__main__")
     output = tmp_path / "output"
-    extras = set() if "--offline" in flags else {"draft_attempts.jsonl"}
+    extras = {"drafts.partial.jsonl"}
+    if "--offline" not in flags:
+        extras.add("draft_attempts.jsonl")
     assert {p.name for p in output.iterdir()} == extras | {
         "applications_current.jsonl", "drafts.jsonl", "rejected.csv", "superseded.csv", "rule_checks.csv"}
     return [json.loads(line) for line in (output / "drafts.jsonl").read_text().splitlines()]
@@ -62,3 +64,38 @@ def test_online_cli_drafts_concurrently_and_isolates_failures_in_input_order(tmp
     assert [d["summary"] for d in drafts if d["drafted_by"] == "llm"] == [
         f"Sewing project for case-{i}." for i in (1, 3, 4, 5)]
     assert all(d["needs_review"] and any(r.startswith("rules:") for r in d["review_reasons"]) for d in drafts)
+
+
+def test_interrupt_keeps_completed_drafts_and_resume_retries_only_missing_or_fallback(tmp_path, monkeypatch, capsys):
+    import pytest
+
+    monkeypatch.setenv("LLM_CONCURRENCY", "1")
+    calls = []
+    def respond(self, request):
+        case = json.loads(json.loads(request.content)["messages"][1]["content"].splitlines()[1])["application_id"]
+        calls.append(case)
+        if len(calls) == 2:
+            return httpx.Response(403)
+        if len(calls) == 3:
+            raise KeyboardInterrupt()
+        draft = {"application_id": case, "summary": "Sewing project.", "tags": [], "suggested_areas": [],
+                 "evidence": [], "questions_for_staff": [], "needs_review": False, "review_reasons": [],
+                 "drafted_by": "llm", "model": ""}
+        return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(draft)}}]})
+
+    monkeypatch.setattr(httpx.HTTPTransport, "handle_request", respond)
+    with pytest.raises(SystemExit) as stop:
+        run_cli(tmp_path, monkeypatch)
+    assert stop.value.code == 130 and "interrupted: 2/5 saved" in capsys.readouterr().err
+    output = tmp_path / "output"
+    assert not (output / "drafts.jsonl").exists()
+    partial = output / "drafts.partial.jsonl"
+    assert [json.loads(s)["drafted_by"] for s in partial.read_text().splitlines()] == ["llm", "offline"]
+    with partial.open("ab") as stream:
+        stream.write(b'{"broken"')
+    drafts = run_cli(tmp_path, monkeypatch, "--resume")
+    assert [d["application_id"] for d in drafts] == [f"private-{i}" for i in range(5)]
+    assert all(d["drafted_by"] == "llm" for d in drafts)
+    assert calls == ["case-1", "case-2", "case-3", "case-2", "case-3", "case-4", "case-5"]
+    assert run_cli(tmp_path, monkeypatch, "--resume") == drafts
+    assert len(calls) == 7
