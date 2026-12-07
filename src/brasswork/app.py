@@ -12,6 +12,7 @@ from pathlib import Path
 from flask import Flask, Response, abort, g, redirect, render_template, request, session, url_for
 
 from . import decisions
+from .ingest import normalize_area_id, requested_areas
 
 
 def read_jsonl(path):
@@ -26,14 +27,16 @@ def read_csv(path):
 
 def load_queue(output):
     drafts = {d["application_id"]: d for d in read_jsonl(output / "drafts.jsonl")}
-    checks = defaultdict(list)
+    checks = defaultdict(dict)
     for row in read_csv(output / "rule_checks.csv"):
-        checks[row["application_id"]].append(row)
+        area_id = normalize_area_id(row["area_id"])
+        area_checks = checks[row["application_id"]].setdefault(area_id, {})
+        area_checks.setdefault(row["check"], row)
     queue = {}
     for source in read_jsonl(output / "applications_current.jsonl"):
         app_id = source["application_id"].strip()
-        results = {row["result"] for row in checks[app_id]}
-        areas = [a.strip() for a in source["requested_areas"] if isinstance(a, str) and a.strip()]
+        results = {row["result"] for group in checks[app_id].values() for row in group.values()}
+        areas = list(requested_areas(source))
         queue[app_id] = dict(id=app_id, name=source["applicant"]["name"], source=source, areas=areas,
                              draft=drafts.get(app_id), checks=checks[app_id], results=results)
     return queue

@@ -108,6 +108,12 @@ def test_reference_date_determines_dst_offset():
     assert result == "fail" and "0 minutes" in detail
 
 
+def test_overnight_window_cannot_reach_24_hours_at_a_clock_change():
+    result, detail = availability([window("Sun", "00:30", "00:00")], [("Sun", "12:00", "14:00")],
+                                  "Europe/London", date(2026, 10, 25))
+    assert result == "unclear" and "24 hours" in detail
+
+
 @pytest.mark.parametrize(("zone", "windows", "reason"), [
     (None, [], "Missing availability timezone"),
     (" ", [], "Missing availability timezone"),
@@ -118,23 +124,38 @@ def test_reference_date_determines_dst_offset():
     ("UTC", [], "No availability windows"),
     ("UTC", [window("Tues", "12:00", "14:00")], "Invalid weekday"),
     ("UTC", [window("Tue", "25:00", "26:00")], "Invalid time"),
-    ("UTC", [window("Tue", "12:00", "12:00")], "after start"),
-    ("UTC", [window("Tue", "12:30", "14:00"), None], "Invalid availability window"),
+    ("UTC", [window("Tue", "12:00", "12:00")], "shorter than 24 hours"),
+    ("UTC", [window("Tue", "12:30", "13:29"), None], "Invalid availability window"),
 ])
 def test_invalid_availability_is_unclear_even_after_a_valid_window(zone, windows, reason):
     result, detail = availability(windows, [("Tue", "18:00", "19:00")], zone)
     assert result == "unclear" and reason in detail
 
 
+@pytest.mark.parametrize("invalid_first", [False, True])
+def test_valid_metal_window_proves_overlap_despite_bad_sibling(invalid_first):
+    catalog = json.loads((Path(__file__).resolve().parents[1] / "data/areas.json").read_bytes())
+    metal = next(area for area in catalog["areas"] if area["area_id"] == "METAL")
+    windows = [window("Fri", "18:00", "20:00"), window("Fri", "18:00", "n/a")]
+    if invalid_first:
+        windows.reverse()
+    result, detail = check_availability({"timezone": catalog["slot_timezone"], "windows": windows},
+                                        metal, catalog["slot_timezone"], date.fromisoformat(catalog["as_of"]))
+    assert result == "pass" and "120 minutes" in detail
+    assert "Ignored invalid windows: Invalid time" in detail
+
+
 def test_cli_checks_every_requested_area_on_the_current_submission(tmp_path, monkeypatch):
     catalog_file = Path(__file__).resolve().parents[1] / "data" / "areas.json"
     catalog = json.loads(catalog_file.read_text(encoding="utf-8"))
     catalog["as_of"] = "2024-12-01"
+    next(area for area in catalog["areas"] if area["area_id"] == "METAL")["area_id"] = "Metal"
     (tmp_path / "areas.json").write_text(json.dumps(catalog), encoding="utf-8")
     applicant = {"name": "Maker", "phone": "5550100", "date_of_birth": "2008-12-01"}
     current = {
         "application_id": "CURRENT", "applicant": applicant, "submitted_at": "2024-11-10T10:00:00Z",
-        "requested_areas": ["LASER", "UNKNOWN", "WOOD", "METAL"], "guardian": {"name": "Parent"},
+        "requested_areas": ["LASER", "UNKNOWN", "WOOD", " metal ", "METAL", "WOOD", "metal"],
+        "guardian": {"name": "Parent"},
         "inductions": [{"induction": "IND-WOOD", "completed_on": "2024-01-01"}],
         "availability": {"timezone": "Asia/Kolkata", "windows": [window("Tue", "18:00", "19:00")]},
     }
@@ -160,6 +181,8 @@ def test_cli_checks_every_requested_area_on_the_current_submission(tmp_path, mon
     assert "closed" in rows[0]["detail"]
     assert rows[1]["detail"] == "area_id not in areas.json"
     assert "Age 16" in rows[3]["detail"]
+    assert rows[2]["detail"] == "Area is open"
+    assert rows[6]["detail"] == "Area is open (submitted as ' metal ', 'metal')"
     drafts = [json.loads(line) for line in (output / "drafts.jsonl").read_text(encoding="utf-8").splitlines()]
     assert [draft["application_id"] for draft in drafts] == ["CURRENT"]
     assert sum(r.startswith("rules:") for r in drafts[0]["review_reasons"]) == sum(

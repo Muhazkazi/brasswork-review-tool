@@ -4,6 +4,7 @@ import re
 from collections.abc import Iterable, Mapping, Set
 from unicodedata import name
 
+from ..ingest import requested_areas
 from .schema import screen_draft, source_fields
 
 
@@ -138,13 +139,13 @@ def draft_application(application: dict, area_ids: Set[str],
         questions.append("What access arrangements would the applicant like to discuss?")
 
     matches = _interest_evidence(fields, quarantined)
+    requested = requested_areas(application)
     suggestions = []
     for tag, evidence in matches.items():
         area_id, _ = _INTERESTS[tag]
-        if area_id in area_ids:
+        if area_id in requested and area_id in area_ids:
             field = "project idea" if evidence["field"] == "project_idea" else "experience"
-            suggestions.append({"area_id": area_id,
-                                "reason": f"The {field} mentions “{evidence['quote']}”."})
+            suggestions.append({"area_id": area_id, "reason": f"The {field} mentions “{evidence['quote']}”."})
     phrases = []
     for field, lead in (("project_idea", "The project mentions"), ("experience", "The experience section mentions")):
         labels = [_LABELS.get(tag, tag) for tag, e in matches.items() if e["field"] == field]

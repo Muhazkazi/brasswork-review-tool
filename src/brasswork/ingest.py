@@ -15,6 +15,7 @@ class Submission:
     line_number: int
     application: dict
     source_line: str = field(repr=False, default="")
+    area_requests: dict[str, list[str]] = field(default_factory=dict, repr=False)
 
     @property
     def application_id(self) -> str:
@@ -37,12 +38,36 @@ def _invalid_constant(value: str):
     raise ValueError(f"{value} is not a JSON number")
 
 
-def _validate(record: dict) -> str:
+# Recover only a simple ID at the object boundary, optionally after up to two
+# complete string members. Never search arbitrary prose or nested objects.
+_LEADING_ID = re.compile(
+    r'^\s*\{\s*(?:"[^"\\\x00-\x1f]+"\s*:\s*"[^"\\\x00-\x1f]*"\s*,\s*){0,2}'
+    r'"application_id"\s*:\s*"([A-Za-z0-9][A-Za-z0-9_.-]{0,127})"(?=\s*(?:[,}]|$))'
+)
+
+
+def normalize_area_id(raw: object) -> str:
+    return _text(raw).upper()
+
+
+def requested_areas(application: dict) -> dict[str, list[str]]:
+    """Ordered canonical IDs, with distinct submitted spellings that differ."""
+    result = {}
+    values = application.get("requested_areas")
+    if isinstance(values, list):
+        for raw in values:
+            area_id = normalize_area_id(raw)
+            if area_id:
+                variants = result.setdefault(area_id, [])
+                if raw != area_id and raw not in variants:
+                    variants.append(raw)
+    return result
+
+
+def _validate(record: dict, areas: dict[str, list[str]]) -> str:
     applicant = record.get("applicant")
     if not isinstance(applicant, dict):
         applicant = {}
-    areas = record.get("requested_areas")
-    area_ids = [_text(area) for area in areas if _text(area)] if isinstance(areas, list) else []
 
     missing = []
     if not _text(record.get("application_id")):
@@ -51,13 +76,13 @@ def _validate(record: dict) -> str:
         missing.append("applicant name")
     if not (_text(applicant.get("email")) or _text(applicant.get("phone"))):
         missing.append("contact (email or phone)")
-    if not area_ids:
+    if not areas:
         missing.append("requested_areas (a list containing at least one non-blank area ID)")
     if missing:
         return "Missing or invalid: " + ", ".join(missing)
 
     record["application_id"] = _text(record["application_id"])
-    record["requested_areas"] = area_ids
+    record["requested_areas"] = list(areas)
     availability = record.get("availability")
     if not isinstance(availability, dict):
         availability = record["availability"] = {}
@@ -81,16 +106,19 @@ def _read_applications(path: Path) -> tuple[int, list[Submission], list[Rejectio
                     raise ValueError("invalid UTF-8")
                 record = json.loads(raw, parse_constant=_invalid_constant)
             except (ValueError, RecursionError) as exc:
-                rejections.append(Rejection(number, "", f"Invalid JSON: {exc}"))
+                match = _LEADING_ID.match(raw, 0, 512)
+                app_id = match[1] if match and raw.count('"application_id"') == 1 else ""
+                rejections.append(Rejection(number, app_id, f"Invalid JSON: {exc}"))
                 continue
             if not isinstance(record, dict):
                 rejections.append(Rejection(number, "", "Expected a JSON object"))
                 continue
-            reason = _validate(record)
+            areas = requested_areas(record)
+            reason = _validate(record, areas)
             if reason:
                 rejections.append(Rejection(number, _text(record.get("application_id")), reason))
             else:
-                submissions.append(Submission(number, record, raw.rstrip("\r\n")))
+                submissions.append(Submission(number, record, raw.rstrip("\r\n"), areas))
     return number, submissions, rejections
 
 

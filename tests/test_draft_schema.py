@@ -1,10 +1,10 @@
 import pytest
 
-from brasswork.drafting.schema import validate_draft
+from brasswork.drafting.schema import screen_draft, validate_draft
 
 
 APP = {"application_id": "A", "experience": "I sew.", "project_idea": "A quilt.",
-       "availability": {"notes": "After lunch"}}
+       "availability": {"notes": "After lunch"}, "requested_areas": ["TEXT"]}
 
 
 @pytest.fixture
@@ -76,3 +76,15 @@ def test_validator_rejects_verdicts_without_modifying_the_draft(draft, key, valu
 def test_book_project_title_is_valid_reviewer_prose(draft):
     draft["summary"] = "Book."
     validate_draft(draft, dict(APP, project_idea="Book."), {"TEXT"})
+
+
+def test_shared_screen_drops_unrequested_areas_with_a_review_reason(draft):
+    draft.update(drafted_by="llm", model="mock")
+    draft["suggested_areas"].append({"area_id": "ELEC", "reason": "Soldering interest"})
+    catalog = {"TEXT", "ELEC"}
+    with pytest.raises(ValueError, match="area suggestion"):
+        validate_draft(draft, APP, catalog)
+    screened = screen_draft(draft, APP, catalog)
+    assert screened["suggested_areas"] == [draft["suggested_areas"][0]]
+    assert screened["needs_review"] and any("requested" in r for r in screened["review_reasons"])
+    validate_draft(screened, APP, catalog)

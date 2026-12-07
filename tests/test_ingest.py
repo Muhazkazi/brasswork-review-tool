@@ -3,6 +3,7 @@ import json
 import runpy
 import socket
 import sys
+from pathlib import Path
 
 from brasswork.ingest import ingest, read_applications, write_rejections
 
@@ -53,6 +54,26 @@ def test_area_rules_are_deferred_and_windows_are_optional(tmp_path):
     assert rejected == []
     assert submissions[0].application["requested_areas"] == ["ROBOTICS", "METAL"]
     assert submissions[0].application["availability"]["windows"] == []
+
+
+def test_recover_id_from_malformed_export_line_and_continue(tmp_path):
+    data = Path(__file__).resolve().parents[1] / "data"
+    result = ingest(data, tmp_path)
+    with (tmp_path / "rejected.csv").open(encoding="utf-8", newline="") as stream:
+        row = next(r for r in csv.DictReader(stream) if r["line_number"] == "156")
+    assert row["application_id"] == "APP-40318" and row["reason"].startswith("Invalid JSON:")
+    assert any(s.line_number > 156 for s in result.current)
+
+
+def test_recover_only_unambiguous_leading_id_on_parse_failure(tmp_path):
+    source = tmp_path / "applications.jsonl"
+    rows = ['junk "application_id": "wrong"', '{"applicant": {"application_id": "nested"},',
+            '{"application_id": "partial', '{"channel":"web","application_id":"APP-2",',
+            '{"application_id":"A","application_id":"B",', json.dumps(application("NEXT"))]
+    source.write_text("\n".join(rows), encoding="utf-8")
+    submissions, rejected = read_applications(source)
+    assert [r.application_id for r in rejected] == ["", "", "", "APP-2", ""]
+    assert [s.application_id for s in submissions] == ["NEXT"]
 
 
 def test_whitespace_and_wrong_field_types_are_unusable(tmp_path):

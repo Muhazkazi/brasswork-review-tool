@@ -10,7 +10,11 @@ Rules run locally for every requested area, using `as_of` from the input catalog
 
 For open areas, code computes age from date of birth, checks the minimum age and named-guardian threshold, and checks the required induction against its 12-month anniversary. Availability needs 60 continuous minutes in one window and one opening slot. The program compares intervals in UTC for the catalog week, including adjacent weeks at the boundary. An earlier end time falls on the next local day. Missing or invalid time zones yield `unclear`. The draft carries each failed or unclear check with a `rules:` reason.
 
+Requested area IDs are trimmed, uppercased and de-duplicated in first-seen order. The area-open detail records any spelling changed by normalization, and the submission view preserves the original form.
+
 ## What the model sees
+
+Both drafters suggest only catalog areas the applicant requested and supported with experience or project text.
 
 The request contains a temporary case number, experience, project idea, availability notes, and IDs and names of requested catalog areas. These let the model summarize interests, suggest relevant requested areas, quote evidence and raise questions for staff. The client withholds structured identity and contact fields, real application ID, birth date, guardian and emergency-contact records, inductions, weekly windows and rule results. Evaluation labels also stay local. Known identifiers and email- or phone-like strings repeated in prose are redacted. Free text can still reveal identifying details or health information.
 
