@@ -4,7 +4,7 @@ import re
 from collections.abc import Iterable, Mapping, Set
 from unicodedata import name
 
-from .schema import source_fields, validate_draft
+from .schema import screen_draft, source_fields
 
 
 def _words(pattern: str) -> re.Pattern:
@@ -160,5 +160,4 @@ def draft_application(application: dict, area_ids: Set[str],
         "questions_for_staff": questions, "needs_review": bool(reasons), "review_reasons": reasons,
         "drafted_by": "offline", "model": "",
     }
-    validate_draft(draft, application, area_ids)
-    return draft
+    return screen_draft(draft, application, area_ids)

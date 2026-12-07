@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-Changes after the v1.0 milestone will be listed here.
+- Online and offline drafts now remove applicant verdicts from summaries, area reasons, staff questions and review reasons, and flag the draft for human review. An emptied model summary triggers the application's offline draft. Verbatim applicant evidence is preserved.
 
 ## v1.0 (pending release)
 
