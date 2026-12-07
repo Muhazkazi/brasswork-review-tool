@@ -44,7 +44,9 @@ def main() -> None:
         for draft in drafts:
             stream.write(json.dumps(draft) + "\n")
     if not args.offline:
-        print_summary(records)
+        print_summary(records, len(result.current))
+    else:
+        print(f"Total API calls: 0 for {len(result.current)} applications")
     print(f"Lines read: {result.lines_read}")
     print(f"Valid: {result.valid_count}")
     print(f"Rejected: {len(result.rejected)}")

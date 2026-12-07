@@ -180,7 +180,7 @@ def test_daily_quota_stops_subsequent_calls(capsys):
     assert capsys.readouterr().err.count("stopping API calls") == 1
 
 
-@pytest.mark.parametrize("bad", [completion("not JSON"), completion(json.dumps(reply(needs_review="false"))),
+@pytest.mark.parametrize("bad", [completion("not JSON"),
                                  httpx.ConnectTimeout("test timeout")])
 def test_persistent_failures_produce_valid_marked_offline_draft(bad, monkeypatch):
     monkeypatch.setattr(llm.time, "sleep", lambda delay: None)
@@ -289,7 +289,7 @@ def test_diagnostic_causes_and_token_usage(content, finish, cause):
     assert draft["review_reasons"][-1] == "fallback: " + cause
     assert attempts == [{"http_status": 200, "total_tokens": 237, "reasoning_tokens": 201,
                          "cause": cause}] * len(attempts)
-    assert 1 <= len(attempts) <= 2
+    assert len(attempts) == (1 if cause.startswith("validation:") else 2)
 
 
 def test_generation_defaults_and_explicit_overrides(tmp_path, monkeypatch):

@@ -165,6 +165,10 @@ class ReplyError(ValueError):
     """Only fixed diagnostic messages may cross the provider trust boundary."""
 
 
+class InvalidDraft(ReplyError):
+    """A parsed reply failed a deterministic draft rule."""
+
+
 def _read_reply(body: dict) -> dict:
     try:
         choice = body["choices"][0]
@@ -184,7 +188,7 @@ def _read_reply(body: dict) -> dict:
     except (ValueError, RecursionError):
         raise ReplyError("invalid JSON") from None
     if not isinstance(draft, dict):
-        raise ReplyError("validation: expected a draft object")
+        raise InvalidDraft("validation: expected a draft object")
     return draft
 
 
@@ -280,7 +284,7 @@ def draft_one(application: dict, index: int, area_names: dict[str, str], checks,
                         draft = _finish(raw, application, area_names.keys(), baseline, settings.model)
                     except ValueError as exc:
                         # Schema errors describe local rules, never the invalid value.
-                        raise ReplyError("validation: " + str(exc)) from None
+                        raise InvalidDraft("validation: " + str(exc)) from None
                     if draft["drafted_by"] == "offline":
                         record["cause"] = _VERDICT_FALLBACK
                     return draft
@@ -299,6 +303,7 @@ def draft_one(application: dict, index: int, area_names: dict[str, str], checks,
                 cause, delay = "transport error", 1.0
             except ReplyError as exc:
                 cause = str(exc)
+                retry = not isinstance(exc, InvalidDraft)
             record["cause"] = cause
             if not retry:
                 break
@@ -321,14 +326,14 @@ class DraftResult:
                                   if r.startswith("fallback: ")), None)}
 
 
-def print_summary(records: list[dict]) -> None:
+def print_summary(records: list[dict], applications: int) -> None:
     attempts = [a for record in records for a in record["attempts"]]
     failures = Counter(a["cause"] for a in attempts if "cause" in a)
     fallbacks = Counter(r["fallback"] for r in records if r["fallback"])
     print("Cause | Failed attempts | Fallback drafts")
     for cause in sorted(failures.keys() | fallbacks.keys()):
         print(f"{cause} | {failures[cause]} | {fallbacks[cause]}")
-    print(f"Total API calls: {len(attempts)}")
+    print(f"Total API calls: {len(attempts)} for {applications} applications")
     reported = [a["total_tokens"] for a in attempts if "total_tokens" in a]
     if reported:
         print(f"Total tokens reported: {sum(reported)} ({len(reported)}/{len(attempts)} calls reported usage)")

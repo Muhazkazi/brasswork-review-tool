@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Deterministic draft validation failures use no retries. Run summaries report actual calls against the number of applications.
+
 - Workers share 429 cooldowns from retry and reset headers, and a daily-quota response stops further API calls for the run.
 
 - Added configurable completion budget, reasoning effort, concurrency, timeout and temperature, with provider-specific parameters opt-in on unknown endpoints.
