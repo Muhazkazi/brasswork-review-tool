@@ -21,6 +21,16 @@ def main() -> None:
     parser.add_argument("--resume", action="store_true", help="Reuse validated LLM drafts from this output directory")
     args = parser.parse_args()
 
+    if args.offline:
+        print("mode: offline", file=sys.stderr, flush=True)
+    else:
+        from .drafting.llm import Settings, print_summary, run_drafts
+        try:
+            settings = Settings.load()
+        except ValueError as exc:
+            parser.error(str(exc))
+        print(f"mode: llm (model={settings.model or 'unconfigured'})", file=sys.stderr, flush=True)
+
     result = ingest(args.input, args.output)
     with (args.output / "applications_current.jsonl").open("w", encoding="utf-8", newline="\n") as stream:
         for submission in result.current:
@@ -30,6 +40,9 @@ def main() -> None:
     area_names = {normalize_area_id(area["area_id"]): area["name"] for area in catalog["areas"]}
     completed = load_completed(args.output, result.current, checks, area_names) if args.resume else {}
     reused = set(completed)
+    llm_count = len(reused)
+    if reused:
+        print(f"resumed {len(reused)} LLM drafts", file=sys.stderr)
     records = []
     lock = Lock()
     apps = {s.application_id: s.application for s in result.current}
@@ -38,16 +51,21 @@ def main() -> None:
             partial = files.enter_context(open_journal(args.output / "drafts.partial.jsonl", args.resume))
 
             def save(draft):
+                nonlocal llm_count
                 print(json.dumps(draft), file=partial, flush=True)
                 completed[draft["application_id"]] = draft
+                llm_count += draft["drafted_by"] == "llm"
+                count = len(completed)
+                if count % 10 == 0 or count == len(apps):
+                    label = "offline" if args.offline else "fallback"
+                    print(f"drafted {count}/{len(apps)} (llm {llm_count}, {label} {count - llm_count})",
+                          file=sys.stderr, flush=True)
 
             if args.offline:
                 for app_id, app in apps.items():
                     if app_id not in reused:
                         save(draft_application(app, area_names.keys(), checks[app_id]))
             else:
-                from .drafting.llm import Settings, print_summary, run_drafts
-
                 diagnostics = files.enter_context(open_journal(args.output / "draft_attempts.jsonl", args.resume))
                 def finished(item):
                     record = item.diagnostics()
@@ -58,7 +76,7 @@ def main() -> None:
                         save(item.draft)
                         records.append(record)
 
-                run_drafts(result.current, area_names, checks, Settings.load(), reused, finished)
+                run_drafts(result.current, area_names, checks, settings, reused, finished)
         # Publish only a complete run. Partial records stay in completion order.
         temporary = args.output / "drafts.jsonl.tmp"
         with temporary.open("w", encoding="utf-8", newline="\n") as stream:

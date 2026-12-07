@@ -8,11 +8,11 @@ from pathlib import Path
 import httpx
 
 
-def run_cli(tmp_path, monkeypatch, *flags):
+def run_cli(tmp_path, monkeypatch, *flags, count=5):
     data = Path(__file__).resolve().parents[1] / "data"
     (tmp_path / "areas.json").write_bytes(b"\xef\xbb\xbf" + (data / "areas.json").read_bytes())
     apps = [{"application_id": f"private-{i}", "requested_areas": ["TEXT"],
-             "applicant": {"name": "Maker", "phone": "5550000"}, "experience": "I sew."} for i in range(5)]
+             "applicant": {"name": "Maker", "phone": "5550000"}, "experience": "I sew."} for i in range(count)]
     (tmp_path / "applications.jsonl").write_text("\n".join(map(json.dumps, apps)), encoding="utf-8-sig",
                                                newline="\r\n")
     monkeypatch.chdir(tmp_path)
@@ -99,3 +99,12 @@ def test_interrupt_keeps_completed_drafts_and_resume_retries_only_missing_or_fal
     assert calls == ["case-1", "case-2", "case-3", "case-2", "case-3", "case-4", "case-5"]
     assert run_cli(tmp_path, monkeypatch, "--resume") == drafts
     assert len(calls) == 7
+
+
+def test_progress_uses_stderr_and_actual_counts(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(httpx.HTTPTransport, "handle_request", lambda self, request: httpx.Response(403))
+    run_cli(tmp_path, monkeypatch, count=21)
+    captured = capsys.readouterr()
+    assert captured.err.splitlines() == ["mode: llm (model=fake-model)", "drafted 10/21 (llm 0, fallback 10)",
+                                         "drafted 20/21 (llm 0, fallback 20)", "drafted 21/21 (llm 0, fallback 21)"]
+    assert "http 403 | 21 | 21" in captured.out and "Total API calls: 21 for 21 applications" in captured.out

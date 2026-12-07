@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The CLI prints its drafting mode at startup and progress with model and fallback counts every ten saved drafts.
+
 - Completed drafts are flushed to a resumable checkpoint. Interrupted runs retain saved work, and final drafts publish atomically in original application order.
 
 - Deterministic draft validation failures use no retries. Run summaries report actual calls against the number of applications.
