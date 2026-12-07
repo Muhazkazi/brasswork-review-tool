@@ -16,6 +16,7 @@ _ADVICE = (r"(?:recommend(?:s|ed|ing|ations?)?|suggest(?:s|ed|ing|ions?)?|"
            r"advis(?:e[sd]?|ing)|advice)")
 _MODAL = r"(?:should|must|ought\s+to|needs?\s+to|has\s+to|have\s+to|can)"
 _NEG = r"(?:not|never)"
+_QUALIFIER = r"(?:(?:also|definitely|certainly|strongly|immediately)\s+)?"
 _LINKS = r"(?:(?:that|we|you|staff|they|he|she|should|must|to|against|not|for|is|would|be)\s+)*"
 
 # Match actions in decision contexts. In particular a noun such as "a book"
@@ -32,13 +33,14 @@ _PATTERNS = [
     rf"(?:{_DECISION}s?|{_GERUND}|{_PAST})\s+{_PERSON}",
     rf"(?:^|(?<=[:,;])\s*|(?:please|to|we|staff|and|should|must|would|will|can|could|\w+['’]d|let['’]s)\s+)"
     rf"book\s+{_PERSON}",
-    rf"{_MODAL}\s+(?:{_NEG}\s+)?(?:also\s+)?(?:be|get)\s+(?:{_NEG}\s+)?{_PAST}",
+    rf"{_MODAL}\s+(?:{_NEG}\s+)?{_QUALIFIER}(?:be|get)\s+(?:{_NEG}\s+)?{_QUALIFIER}{_PAST}",
     rf"(?:do\s+not|don['’]t|never|should(?:n['’]t|\s+not)|must(?:n['’]t|\s+not))\s+{_BASE}",
     rf"{_PERSON}\s+(?:(?:is|are|was|were|has\s+been|have\s+been|be)\s+)?"
     rf"(?:{_NEG}\s+)?(?:{_PAST}|ineligible|eligible)",
+    rf"(?:they|she|he)\s+(?:are|is|were|was|have\s+been|has\s+been)\s+(?:{_NEG}\s+)?{_PAST}",
     rf"{_PERSON}\s+should\s+(?:get|receive)\s+(?:an?\s+)?{_OUTCOME}",
     # Terse decisions, suitability labels and the pre-existing rule-judgment check.
-    rf"(?:^|(?<=:)\s*)(?:{_PAST}\b|{_BASE}(?=[.!?]?\s*$))",
+    rf"(?:^|(?<=:)\s*)(?:{_PAST}\b|{_DECISION}(?=[.!?]?\s*$))",
     r"(?:good|great|strong|excellent|ideal|suitable|poor|bad|weak)\s+(?:fit|candidates?)",
     r"(?:un(?:suitable|fit)|(?:not|\w+n['’]t)\s+(?:a\s+(?:good|suitable)\s+fit|(?:well\s+)?suited|suitable))",
     r"(?:passes|fails|meets|satisfies)\s+(?:the\s+|all\s+)?"

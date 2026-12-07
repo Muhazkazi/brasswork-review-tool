@@ -58,6 +58,8 @@ def test_requires_all_fields(draft):
     ("summary", "I recommend that we book a slot."),
     ("summary", "Rejection is recommended."),
     ("summary", "They should be declined."),
+    ("summary", "They should definitely be accepted."),
+    ("summary", "They are approved."),
     ("summary", "Please book these candidates."),
     ("questions_for_staff", ["Are they good candidates?"]),
     ("suggested_areas", [{"area_id": "TEXT", "reason": "Do not accept."}]),
@@ -69,3 +71,8 @@ def test_validator_rejects_verdicts_without_modifying_the_draft(draft, key, valu
     with pytest.raises(ValueError, match="verdict"):
         validate_draft(draft, APP, {"TEXT"})
     assert draft[key] == value and not draft["needs_review"]
+
+
+def test_book_project_title_is_valid_reviewer_prose(draft):
+    draft["summary"] = "Book."
+    validate_draft(draft, dict(APP, project_idea="Book."), {"TEXT"})
