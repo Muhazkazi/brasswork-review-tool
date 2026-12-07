@@ -2,6 +2,7 @@
 
 from collections.abc import Set
 
+from .verdicts import VERDICT_REASON, without_verdicts
 
 ALLOWED_TAGS = frozenset({
     "woodworking", "electronics", "3d_printing", "laser_cutting",
@@ -39,8 +40,7 @@ def is_source_quote(item: object, sources: dict[str, str]) -> bool:
             and bool(quote.strip()) and quote in sources[field])
 
 
-def validate_draft(draft: dict, application: dict, area_ids: Set[str]) -> None:
-    """Raise ValueError on invalid JSON-shaped data, without modifying the draft."""
+def _validate_structure(draft: dict, application: dict, area_ids: Set[str]) -> None:
     _object(draft, _FIELDS, "draft")
     for name in ("application_id", "summary", "drafted_by"):
         _text(draft[name], name)
@@ -69,3 +69,35 @@ def validate_draft(draft: dict, application: dict, area_ids: Set[str]) -> None:
     for item in draft["evidence"]:
         if not is_source_quote(item, sources):
             raise ValueError("evidence quote must occur verbatim in its named source field")
+
+
+def screen_draft(draft: dict, application: dict, area_ids: Set[str], *,
+                 offline_fallback: dict | None = None) -> dict:
+    """Return the original draft if clean, otherwise a marked, sanitized copy."""
+    _validate_structure(draft, application, area_ids)
+    summary = without_verdicts(draft["summary"])
+    areas = [dict(area, reason=reason) for area in draft["suggested_areas"]
+             if (reason := without_verdicts(area["reason"]))]
+    questions = [kept for item in draft["questions_for_staff"] if (kept := without_verdicts(item))]
+    reasons = [kept for item in draft["review_reasons"] if (kept := without_verdicts(item))]
+    if (summary == draft["summary"] and areas == draft["suggested_areas"]
+            and questions == draft["questions_for_staff"] and reasons == draft["review_reasons"]):
+        return draft
+
+    if not summary and draft["drafted_by"] == "llm":
+        if offline_fallback is None:
+            raise ValueError("A verdict-only model summary requires an offline fallback")
+        # The caller has already screened the application-specific offline draft.
+        result = dict(offline_fallback)
+    else:
+        result = dict(draft, summary=summary or "Staff should review the original application.",
+                      suggested_areas=areas, questions_for_staff=questions, review_reasons=reasons)
+    result["review_reasons"] = list(dict.fromkeys([*result["review_reasons"], VERDICT_REASON]))
+    result["needs_review"] = True
+    return result
+
+
+def validate_draft(draft: dict, application: dict, area_ids: Set[str]) -> None:
+    """Raise ValueError on invalid or verdict-bearing drafts, without modifying them."""
+    if screen_draft(draft, application, area_ids) is not draft:
+        raise ValueError("Reviewer prose contains a verdict")

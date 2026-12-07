@@ -82,3 +82,12 @@ def test_rule_findings_keep_their_area_status_and_source():
     mixed = draft(None, checks=checks)
     assert {reason.split(":")[0] for reason in mixed["review_reasons"]} == {"content", "rules"}
     assert not draft("I sew.", checks=[checks[0]])["needs_review"]
+
+
+def test_offline_draft_screens_prose_before_returning():
+    row = {"application_id": "A", "area_id": "TEXT", "check": "induction", "result": "unclear",
+           "detail": "Date is missing. This applicant should be rejected."}
+    result = draft("I sew.", checks=[row])
+    assert result["drafted_by"] == "offline" and result["needs_review"]
+    assert result["review_reasons"] == ["rules: TEXT induction (unclear) — Date is missing.",
+                                        "content: model output contained a verdict; removed"]

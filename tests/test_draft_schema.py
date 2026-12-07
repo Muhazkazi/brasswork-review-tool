@@ -47,3 +47,32 @@ def test_requires_all_fields(draft):
     del draft["evidence"]
     with pytest.raises(ValueError):
         validate_draft(draft, APP, {"TEXT"})
+
+
+@pytest.mark.parametrize(("key", "value"), [
+    ("summary", "I recommend accepting this applicant."),
+    ("summary", "We suggest that staff enrol the applicants."),
+    ("summary", "I advise refusing admission."),
+    ("summary", "I recommend that she be enrolled."),
+    ("summary", "I would suggest them for approval."),
+    ("summary", "I recommend that we book a slot."),
+    ("summary", "Rejection is recommended."),
+    ("summary", "They should be declined."),
+    ("summary", "They should definitely be accepted."),
+    ("summary", "They are approved."),
+    ("summary", "Please book these candidates."),
+    ("questions_for_staff", ["Are they good candidates?"]),
+    ("suggested_areas", [{"area_id": "TEXT", "reason": "Do not accept."}]),
+    ("review_reasons", ["content: Not suitable for this studio."]),
+    ("review_reasons", ["content: Accepted for the workshop."]),
+])
+def test_validator_rejects_verdicts_without_modifying_the_draft(draft, key, value):
+    draft[key] = value
+    with pytest.raises(ValueError, match="verdict"):
+        validate_draft(draft, APP, {"TEXT"})
+    assert draft[key] == value and not draft["needs_review"]
+
+
+def test_book_project_title_is_valid_reviewer_prose(draft):
+    draft["summary"] = "Book."
+    validate_draft(draft, dict(APP, project_idea="Book."), {"TEXT"})
