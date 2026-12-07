@@ -26,13 +26,25 @@ def main() -> None:
         area_ids = {normalize_area_id(area["area_id"]) for area in catalog["areas"]}
         drafts = (draft_application(s.application, area_ids, checks[s.application_id]) for s in result.current)
     else:
-        from .drafting.llm import draft_applications
+        from .drafting.llm import draft_results, print_summary
 
         area_names = {normalize_area_id(area["area_id"]): area["name"] for area in catalog["areas"]}
-        drafts = draft_applications(result.current, area_names, checks)
+        records = []
+
+        def model_drafts():
+            with (args.output / "draft_attempts.jsonl").open("w", encoding="utf-8") as diagnostics:
+                for item in draft_results(result.current, area_names, checks):
+                    record = item.diagnostics()
+                    records.append(record)
+                    print(json.dumps(record), file=diagnostics, flush=True)
+                    yield item.draft
+
+        drafts = model_drafts()
     with (args.output / "drafts.jsonl").open("w", encoding="utf-8", newline="\n") as stream:
         for draft in drafts:
             stream.write(json.dumps(draft) + "\n")
+    if not args.offline:
+        print_summary(records)
     print(f"Lines read: {result.lines_read}")
     print(f"Valid: {result.valid_count}")
     print(f"Rejected: {len(result.rejected)}")

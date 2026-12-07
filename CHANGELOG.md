@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Model drafts now record per-attempt status, failure cause and provider token usage in a separate diagnostics file, with aggregate counts at the end of the run.
+
 - Offline suggestions are limited to requested catalog areas. Shared draft screening removes unrequested or duplicate suggestions and flags the repair for staff.
 - Malformed JSON lines now retain a confidently recoverable leading application ID in `rejected.csv`.
 - Rules, model requests and the review queue now use each requested area once, in submission order, with normalized IDs and original spellings in the area-open detail.

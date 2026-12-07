@@ -161,8 +161,13 @@ def test_persistent_failures_produce_valid_marked_offline_draft(bad, monkeypatch
     draft, requests = run_mock(bad, bad, checks=[RULE])
     assert len(requests) == 2
     assert draft["needs_review"] and draft["drafted_by"] == "offline" and draft["model"] == ""
-    assert "LLM draft failed, offline fallback used" in draft["review_reasons"]
+    assert any(r.startswith("fallback: ") for r in draft["review_reasons"])
     assert any(r.startswith("rules:") for r in draft["review_reasons"])
+
+
+def test_empty_http_body_is_distinguished_from_malformed_json():
+    draft, requests = run_mock(httpx.Response(200), httpx.Response(200))
+    assert draft["review_reasons"][-1] == "fallback: empty content" and len(requests) == 2
 
 
 def test_unconfigured_endpoint_falls_back_without_sending():
@@ -184,7 +189,7 @@ def test_verdict_only_summary_returns_this_applications_offline_draft(sentence):
     draft, (request,) = run_mock(completion(json.dumps(reply(summary=sentence))), checks=[RULE])
     expected = draft_application(APP, AREAS.keys(), [RULE])
     assert draft == {**expected, "needs_review": True, "review_reasons": [
-        *expected["review_reasons"], REMOVED, "LLM draft failed, offline fallback used"]}
+        *expected["review_reasons"], REMOVED, "fallback: validation: verdict-only summary"]}
 
 
 def test_removes_only_verdict_sentences_from_all_prose_fields():
@@ -242,3 +247,20 @@ def test_model_suggestions_follow_requested_order_and_duplicates_are_flagged():
     draft, (request,) = run_mock(completion(json.dumps(model)), app=app)
     assert draft["suggested_areas"] == [wood, textile] and draft["drafted_by"] == "llm"
     assert draft["needs_review"] and any("duplicate" in r for r in draft["review_reasons"])
+
+
+@pytest.mark.parametrize("content,finish,cause", [
+    ("", "stop", "empty content"), ("", "length", "truncated reply (finish_reason=length)"),
+    ('{"summary":', "stop", "invalid JSON"),
+    (json.dumps(reply(needs_review="false")), "stop", "validation: needs_review must be a boolean"),
+])
+def test_diagnostic_causes_and_token_usage(content, finish, cause):
+    response = httpx.Response(200, json={"choices": [{"message": {"content": content}, "finish_reason": finish}],
+                              "usage": {"total_tokens": 237, "completion_tokens_details": {"reasoning_tokens": 201}}})
+    attempts = []
+    with httpx.Client(transport=httpx.MockTransport(lambda request: response)) as client:
+        draft = draft_one(APP, 1, AREAS, (), SETTINGS, client, attempts=attempts)
+    assert draft["review_reasons"][-1] == "fallback: " + cause
+    assert attempts == [{"http_status": 200, "total_tokens": 237, "reasoning_tokens": 201,
+                         "cause": cause}] * len(attempts)
+    assert 1 <= len(attempts) <= 2

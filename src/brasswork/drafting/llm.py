@@ -4,6 +4,7 @@ import json
 import os
 import re
 import time
+from collections import Counter
 from collections.abc import Iterator, Set
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
@@ -112,19 +113,48 @@ def build_payload(application: dict, area_names: dict[str, str], index: int, mod
 
 
 _FENCE = re.compile(r"```(?:json)?\s*(.*?)\s*```", re.I | re.S)
-_FALLBACK = "LLM draft failed, offline fallback used"
+_VERDICT_FALLBACK = "validation: verdict-only summary"
 
 
-def _read_reply(response: httpx.Response) -> dict:
-    content = response.json()["choices"][0]["message"]["content"]
+class ReplyError(ValueError):
+    """Only fixed diagnostic messages may cross the provider trust boundary."""
+
+
+def _read_reply(body: dict) -> dict:
+    try:
+        choice = body["choices"][0]
+        if choice.get("finish_reason") == "length":
+            raise ReplyError("truncated reply (finish_reason=length)")
+        content = choice["message"].get("content")
+    except (AttributeError, IndexError, KeyError, TypeError):
+        raise ReplyError("invalid response envelope") from None
+    if content is None or isinstance(content, str) and not content.strip():
+        raise ReplyError("empty content")
     if not isinstance(content, str):
-        raise ValueError("Expected a text reply")
+        raise ReplyError("invalid response envelope")
     content = content.strip()
     fence = _FENCE.fullmatch(content)
-    draft = json.loads(fence.group(1) if fence else content)
+    try:
+        draft = json.loads(fence.group(1) if fence else content)
+    except (ValueError, RecursionError):
+        raise ReplyError("invalid JSON") from None
     if not isinstance(draft, dict):
-        raise ValueError("Expected a draft object")
+        raise ReplyError("validation: expected a draft object")
     return draft
+
+
+def _usage(body: object) -> dict:
+    usage = body.get("usage") if isinstance(body, dict) else None
+    if not isinstance(usage, dict):
+        return {}
+    counts = {k: usage[k] for k in ("prompt_tokens", "completion_tokens", "total_tokens")
+              if type(usage.get(k)) is int and usage[k] >= 0}
+    details = usage.get("completion_tokens_details")
+    if isinstance(details, dict) and type(details.get("reasoning_tokens")) is int and details["reasoning_tokens"] >= 0:
+        counts["reasoning_tokens"] = details["reasoning_tokens"]
+    if "total_tokens" not in counts and {"prompt_tokens", "completion_tokens"} <= counts.keys():
+        counts["total_tokens"] = counts["prompt_tokens"] + counts["completion_tokens"]
+    return counts
 
 
 def _finish(draft: dict, application: dict, area_ids: Set[str], baseline: dict, model: str) -> dict:
@@ -143,7 +173,7 @@ def _finish(draft: dict, application: dict, area_ids: Set[str], baseline: dict, 
         draft[key] = cleaned
     draft = screen_draft(draft, application, area_ids, offline_fallback=baseline)
     if draft["drafted_by"] == "offline":
-        draft["review_reasons"].append(_FALLBACK)
+        draft["review_reasons"].append("fallback: " + _VERDICT_FALLBACK)
         return draft
 
     model_reasons = []
@@ -168,43 +198,101 @@ def _retry_delay(response: httpx.Response) -> float:
 
 
 def draft_one(application: dict, index: int, area_names: dict[str, str], checks,
-              settings: Settings, client: httpx.Client) -> dict:
+              settings: Settings, client: httpx.Client, *, attempts: list | None = None) -> dict:
     baseline = draft_application(application, area_names.keys(), checks)
+    attempts = [] if attempts is None else attempts
+    cause = "endpoint or model not configured"
     if settings.base_url and settings.model:
         payload = build_payload(application, area_names, index, settings.model)
         headers = {"Authorization": f"Bearer {settings.api_key}"} if settings.api_key else {}
         endpoint = settings.base_url.rstrip("/") + "/chat/completions"
         for attempt in range(2):
+            record = {}
+            attempts.append(record)
             delay = 0.0
+            retry = True
             try:
                 response = client.post(endpoint, json=payload, headers=headers)
+                record["http_status"] = response.status_code
+                try:
+                    body = response.json()
+                except (ValueError, RecursionError):
+                    body = None
+                record.update(_usage(body))
                 if response.is_success:
-                    return _finish(_read_reply(response), application, area_names.keys(), baseline, settings.model)
-                if response.status_code not in {408, 425, 429} and not response.is_server_error:
-                    break
+                    if not response.content.strip():
+                        raise ReplyError("empty content")
+                    if body is None:
+                        raise ReplyError("invalid JSON")
+                    raw = _read_reply(body)
+                    try:
+                        draft = _finish(raw, application, area_names.keys(), baseline, settings.model)
+                    except ValueError as exc:
+                        # Schema errors describe local rules, never the invalid value.
+                        raise ReplyError("validation: " + str(exc)) from None
+                    if draft["drafted_by"] == "offline":
+                        record["cause"] = _VERDICT_FALLBACK
+                    return draft
+                cause = f"http {response.status_code}"
+                retry = response.status_code in {408, 425, 429} or response.is_server_error
                 delay = _retry_delay(response)
             except httpx.InvalidURL:
-                break
+                cause, retry = "invalid endpoint", False
+            except httpx.TimeoutException:
+                cause, delay = "timeout", 1.0
             except httpx.RequestError:
-                delay = 1.0
-            except (ValueError, KeyError, IndexError, TypeError, RecursionError):
-                # Untrusted provider envelope, JSON, or draft. Do not log its contents.
-                pass
+                cause, delay = "transport error", 1.0
+            except ReplyError as exc:
+                cause = str(exc)
+            record["cause"] = cause
+            if not retry:
+                break
             if attempt == 0 and delay:
                 time.sleep(delay)
-    baseline["review_reasons"].append(_FALLBACK)
+    baseline["review_reasons"].append("fallback: " + cause)
     baseline["needs_review"] = True
     return baseline
 
 
-def draft_applications(current: list[Submission], area_names: dict[str, str], checks: dict) -> Iterator[dict]:
-    """Share the HTTP pool between four workers; emit results in submission order."""
+@dataclass
+class DraftResult:
+    draft: dict
+    attempts: list[dict]
+
+    def diagnostics(self) -> dict:
+        return {"application_id": self.draft["application_id"], "drafted_by": self.draft["drafted_by"],
+                "attempt_count": len(self.attempts), "attempts": self.attempts,
+                "fallback": next((r.removeprefix("fallback: ") for r in self.draft["review_reasons"]
+                                  if r.startswith("fallback: ")), None)}
+
+
+def print_summary(records: list[dict]) -> None:
+    attempts = [a for record in records for a in record["attempts"]]
+    failures = Counter(a["cause"] for a in attempts if "cause" in a)
+    fallbacks = Counter(r["fallback"] for r in records if r["fallback"])
+    print("Cause | Failed attempts | Fallback drafts")
+    for cause in sorted(failures.keys() | fallbacks.keys()):
+        print(f"{cause} | {failures[cause]} | {fallbacks[cause]}")
+    print(f"Total API calls: {len(attempts)}")
+    reported = [a["total_tokens"] for a in attempts if "total_tokens" in a]
+    if reported:
+        print(f"Total tokens reported: {sum(reported)} ({len(reported)}/{len(attempts)} calls reported usage)")
+
+
+def draft_results(current: list[Submission], area_names: dict[str, str], checks: dict) -> Iterator[DraftResult]:
     settings = Settings.load()
     with httpx.Client(timeout=httpx.Timeout(60.0, connect=10.0), trust_env=False) as client:
-        def draft_indexed(item: tuple[int, Submission]) -> dict:
+        def draft_indexed(item: tuple[int, Submission]) -> DraftResult:
             index, submission = item
-            return draft_one(submission.application, index, area_names, checks[submission.application_id],
-                             settings, client)
+            attempts = []
+            draft = draft_one(submission.application, index, area_names, checks[submission.application_id],
+                              settings, client, attempts=attempts)
+            return DraftResult(draft, attempts)
 
         with ThreadPoolExecutor(max_workers=4) as pool:
             yield from pool.map(draft_indexed, enumerate(current, start=1))
+
+
+def draft_applications(current: list[Submission], area_names: dict[str, str], checks: dict) -> Iterator[dict]:
+    for result in draft_results(current, area_names, checks):
+        yield result.draft
