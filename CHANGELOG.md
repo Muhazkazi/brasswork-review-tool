@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- Added `--limit N` for inexpensive runs on the first N current submissions after ingestion and deduplication.
+
+- The CLI prints its drafting mode at startup and progress with model and fallback counts every ten saved drafts.
+
+- Completed drafts are flushed to a resumable checkpoint. Interrupted runs retain saved work, and final drafts publish atomically in original application order.
+
+- Deterministic draft validation failures use no retries. Run summaries report actual calls against the number of applications.
+
+- Workers share 429 cooldowns from retry and reset headers, and a daily-quota response stops further API calls for the run.
+
+- Added configurable completion budget, reasoning effort, concurrency, timeout and temperature, with provider-specific parameters opt-in on unknown endpoints.
+
+- Model drafts now record per-attempt status, failure cause and provider token usage in a separate diagnostics file, with aggregate counts at the end of the run.
+
 - Offline suggestions are limited to requested catalog areas. Shared draft screening removes unrequested or duplicate suggestions and flags the repair for staff.
 - Malformed JSON lines now retain a confidently recoverable leading application ID in `rejected.csv`.
 - Rules, model requests and the review queue now use each requested area once, in submission order, with normalized IDs and original spellings in the area-open detail.

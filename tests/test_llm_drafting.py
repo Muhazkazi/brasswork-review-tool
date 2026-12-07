@@ -147,22 +147,53 @@ def test_transient_or_invalid_response_retried_once(first, monkeypatch):
     assert not draft["needs_review"]
 
 
-def test_429_honors_retry_after(monkeypatch):
-    sleeps = []
-    monkeypatch.setattr(llm.time, "sleep", sleeps.append)
-    draft, requests = run_mock(httpx.Response(429, headers={"Retry-After": "3"}), completion(json.dumps(reply())))
-    assert len(requests) == 2 and sleeps == [3] and draft["drafted_by"] == "llm"
+@pytest.mark.parametrize("headers,delay", [
+    ({"Retry-After": "65"}, 65),
+    ({"Retry-After": "65", "x-ratelimit-reset-tokens": "1m10s", "x-ratelimit-remaining-tokens": "0"}, 70),
+    ({"x-ratelimit-reset-requests": "2m59.56s"}, 179.56),
+])
+def test_429_honors_retry_and_reset_headers_without_a_cap(monkeypatch, capsys, headers, delay):
+    from brasswork.drafting import rate_limit
+    now = [0.0]
+    waits = []
+    def advance(condition, seconds):
+        waits.append(seconds)
+        now[0] += seconds
+    monkeypatch.setattr(rate_limit.time, "monotonic", lambda: now[0])
+    monkeypatch.setattr(rate_limit.Condition, "wait", advance)
+    draft, requests = run_mock(httpx.Response(429, headers=headers), completion(json.dumps(reply())))
+    assert waits == [delay] and len(requests) == 2 and draft["drafted_by"] == "llm"
+    assert f"rate limited, waiting {llm.math.ceil(delay)} s" in capsys.readouterr().err
 
 
-@pytest.mark.parametrize("bad", [completion("not JSON"), completion(json.dumps(reply(needs_review="false"))),
+def test_daily_quota_stops_subsequent_calls(capsys):
+    limiter = llm.RateLimiter()
+    calls = []
+    def daily(request):
+        calls.append(request)
+        return httpx.Response(429, json={"error": {"message": "Rate limit reached on tokens per day (TPD)"}})
+    with httpx.Client(transport=httpx.MockTransport(daily)) as client:
+        first, second = [draft_one(APP, i, AREAS, (), SETTINGS, client, limiter=limiter) for i in (1, 2)]
+    assert len(calls) == 1
+    assert first["review_reasons"][-1] == "fallback: http 429 (daily quota exhausted)"
+    assert second["review_reasons"][-1] == "fallback: daily quota exhausted"
+    assert capsys.readouterr().err.count("stopping API calls") == 1
+
+
+@pytest.mark.parametrize("bad", [completion("not JSON"),
                                  httpx.ConnectTimeout("test timeout")])
 def test_persistent_failures_produce_valid_marked_offline_draft(bad, monkeypatch):
     monkeypatch.setattr(llm.time, "sleep", lambda delay: None)
     draft, requests = run_mock(bad, bad, checks=[RULE])
     assert len(requests) == 2
     assert draft["needs_review"] and draft["drafted_by"] == "offline" and draft["model"] == ""
-    assert "LLM draft failed, offline fallback used" in draft["review_reasons"]
+    assert any(r.startswith("fallback: ") for r in draft["review_reasons"])
     assert any(r.startswith("rules:") for r in draft["review_reasons"])
+
+
+def test_empty_http_body_is_distinguished_from_malformed_json():
+    draft, requests = run_mock(httpx.Response(200), httpx.Response(200))
+    assert draft["review_reasons"][-1] == "fallback: empty content" and len(requests) == 2
 
 
 def test_unconfigured_endpoint_falls_back_without_sending():
@@ -184,7 +215,7 @@ def test_verdict_only_summary_returns_this_applications_offline_draft(sentence):
     draft, (request,) = run_mock(completion(json.dumps(reply(summary=sentence))), checks=[RULE])
     expected = draft_application(APP, AREAS.keys(), [RULE])
     assert draft == {**expected, "needs_review": True, "review_reasons": [
-        *expected["review_reasons"], REMOVED, "LLM draft failed, offline fallback used"]}
+        *expected["review_reasons"], REMOVED, "fallback: validation: verdict-only summary"]}
 
 
 def test_removes_only_verdict_sentences_from_all_prose_fields():
@@ -242,3 +273,39 @@ def test_model_suggestions_follow_requested_order_and_duplicates_are_flagged():
     draft, (request,) = run_mock(completion(json.dumps(model)), app=app)
     assert draft["suggested_areas"] == [wood, textile] and draft["drafted_by"] == "llm"
     assert draft["needs_review"] and any("duplicate" in r for r in draft["review_reasons"])
+
+
+@pytest.mark.parametrize("content,finish,cause", [
+    ("", "stop", "empty content"), ("", "length", "truncated reply (finish_reason=length)"),
+    ('{"summary":', "stop", "invalid JSON"),
+    (json.dumps(reply(needs_review="false")), "stop", "validation: needs_review must be a boolean"),
+])
+def test_diagnostic_causes_and_token_usage(content, finish, cause):
+    response = httpx.Response(200, json={"choices": [{"message": {"content": content}, "finish_reason": finish}],
+                              "usage": {"total_tokens": 237, "completion_tokens_details": {"reasoning_tokens": 201}}})
+    attempts = []
+    with httpx.Client(transport=httpx.MockTransport(lambda request: response)) as client:
+        draft = draft_one(APP, 1, AREAS, (), SETTINGS, client, attempts=attempts)
+    assert draft["review_reasons"][-1] == "fallback: " + cause
+    assert attempts == [{"http_status": 200, "total_tokens": 237, "reasoning_tokens": 201,
+                         "cause": cause}] * len(attempts)
+    assert len(attempts) == (1 if cause.startswith("validation:") else 2)
+
+
+def test_generation_defaults_and_explicit_overrides(tmp_path, monkeypatch):
+    for key in ("LLM_MAX_TOKENS", "LLM_TEMPERATURE", "LLM_REASONING_EFFORT", "LLM_CONCURRENCY", "LLM_TIMEOUT"):
+        monkeypatch.delenv(key, raising=False)
+    assert SETTINGS.generation_options() == {}
+    with pytest.raises(ValueError, match="LLM_REASONING_EFFORT"):
+        Settings("https://api.groq.com/openai/v1", "openai/gpt-oss-20b", "", reasoning_effort="minimal")
+    groq = Settings("https://api.groq.com/openai/v1", "openai/gpt-oss-20b", "")
+    assert groq.generation_options() == {"max_completion_tokens": 4000, "temperature": 0.2}
+    for key, value in {"LLM_BASE_URL": SETTINGS.base_url, "LLM_MODEL": SETTINGS.model, "LLM_MAX_TOKENS": "8000",
+                       "LLM_REASONING_EFFORT": "low", "LLM_TEMPERATURE": "0", "LLM_CONCURRENCY": "3",
+                       "LLM_TIMEOUT": "12.5"}.items():
+        monkeypatch.setenv(key, value)
+    settings = Settings.load(tmp_path / ".env")
+    _, (request,) = run_mock(completion(json.dumps(reply())), settings=settings)
+    payload = json.loads(request.content)
+    assert (settings.concurrency, settings.timeout) == (3, 12.5)
+    assert (payload["max_completion_tokens"], payload["temperature"], payload["reasoning_effort"]) == (8000, 0, "low")

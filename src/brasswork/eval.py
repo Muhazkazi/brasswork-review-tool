@@ -84,11 +84,12 @@ def evaluate(mode: str, samples: list[Sample], area_names: dict[str, str], runs:
     with ExitStack() as resources:
         if mode == "llm":
             import httpx
-            from .drafting.llm import Settings, draft_one
+            from .drafting.llm import RateLimiter, Settings, draft_one
 
             settings = Settings.load()
+            limiter = RateLimiter()
             model = settings.model or "unconfigured"
-            client = resources.enter_context(httpx.Client(timeout=httpx.Timeout(60, connect=10), trust_env=False))
+            client = resources.enter_context(httpx.Client(timeout=settings.timeout, trust_env=False))
 
         for _ in range(runs):
             predictions.append([])
@@ -98,7 +99,7 @@ def evaluate(mode: str, samples: list[Sample], area_names: dict[str, str], runs:
                 if mode == "offline":
                     draft = draft_application(application, area_names.keys(), ())
                 else:
-                    draft = draft_one(application, index, area_names, (), settings, client)
+                    draft = draft_one(application, index, area_names, (), settings, client, limiter=limiter)
                 seconds.append(perf_counter() - start)
                 review = draft["needs_review"]
                 returned_flags.append(review)

@@ -33,6 +33,13 @@ Copy-Item .env.example .env
 | `LLM_BASE_URL` | The provider's API base URL, including any version prefix, e.g. `http://127.0.0.1:11434/v1` for local Ollama. The client appends `/chat/completions`. |
 | `LLM_MODEL` | Exact model ID served by that endpoint. For a local runtime, load the model there first. |
 | `LLM_API_KEY` | Provider key. Leave empty for a local endpoint that accepts keyless requests. |
+| `LLM_MAX_TOKENS` | Completion budget, default 4000 for Groq GPT-OSS. |
+| `LLM_REASONING_EFFORT` | Optional. Groq GPT-OSS accepts low, medium or high. |
+| `LLM_CONCURRENCY` | Maximum simultaneous pipeline requests, default 2. |
+| `LLM_TIMEOUT` | HTTP timeout in seconds, default 60. |
+| `LLM_TEMPERATURE` | Sampling temperature, default 0.2 for Groq GPT-OSS. |
+
+For Groq GPT-OSS the client sends `max_completion_tokens` and `temperature`. Other endpoints receive those parameters only with explicit settings. All endpoints receive `reasoning_effort` only when configured. [Groq Chat API reference](https://console.groq.com/docs/api-reference)
 
 Shell values take precedence over `.env` in the working directory. Keep keys in the environment or the ignored local file.
 
@@ -49,6 +56,19 @@ Each run replaces five reports in its selected output folder.
 | `applications_current.jsonl` | The full current submissions used by the review app. |
 | `rule_checks.csv` | Per-area results and explanations using the catalog's `as_of` date. |
 | `drafts.jsonl` | One draft per current submission. Check `drafted_by` and `model` to confirm which drafts used the endpoint. A provider or validation failure can produce a marked offline fallback. |
+| `drafts.partial.jsonl` | Checkpoint flushed after each completed draft, in completion order. |
+| `draft_attempts.jsonl` | Model-run diagnostics keyed by application ID, including each attempt's HTTP status when available, failure cause and reported token counts. |
+
+For a small model run, use a dedicated output directory:
+
+```powershell
+.\.venv\Scripts\python -m brasswork --input data --output output-trial --limit 5
+.\.venv\Scripts\python -m brasswork --input data --output output-trial --resume
+```
+
+The second command extends the trial to the full input. Resume reuses valid model drafts and retries offline fallbacks or missing records. Keep the diagnostics and checkpoint together so changed inputs can be detected. A fresh run replaces both model-run journals. Ctrl+C stops new work and lets in-flight requests finish within their configured HTTP timeouts. A completed run publishes `drafts.jsonl` in submission order.
+
+The summary counts calls and reported tokens for this invocation, including failed attempts. A length finish reason confirms provider truncation for that attempt. Malformed JSON without that finish reason is recorded as invalid JSON. After a daily quota error, remaining work uses the offline drafter and is eligible for a later resume.
 
 ## Start the app and record a decision
 
