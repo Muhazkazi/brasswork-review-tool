@@ -38,6 +38,14 @@ def _invalid_constant(value: str):
     raise ValueError(f"{value} is not a JSON number")
 
 
+# Recover only a simple ID at the object boundary, optionally after up to two
+# complete string members. Never search arbitrary prose or nested objects.
+_LEADING_ID = re.compile(
+    r'^\s*\{\s*(?:"[^"\\\x00-\x1f]+"\s*:\s*"[^"\\\x00-\x1f]*"\s*,\s*){0,2}'
+    r'"application_id"\s*:\s*"([A-Za-z0-9][A-Za-z0-9_.-]{0,127})"(?=\s*(?:[,}]|$))'
+)
+
+
 def normalize_area_id(raw: object) -> str:
     return _text(raw).upper()
 
@@ -98,7 +106,9 @@ def _read_applications(path: Path) -> tuple[int, list[Submission], list[Rejectio
                     raise ValueError("invalid UTF-8")
                 record = json.loads(raw, parse_constant=_invalid_constant)
             except (ValueError, RecursionError) as exc:
-                rejections.append(Rejection(number, "", f"Invalid JSON: {exc}"))
+                match = _LEADING_ID.match(raw, 0, 512)
+                app_id = match[1] if match and raw.count('"application_id"') == 1 else ""
+                rejections.append(Rejection(number, app_id, f"Invalid JSON: {exc}"))
                 continue
             if not isinstance(record, dict):
                 rejections.append(Rejection(number, "", "Expected a JSON object"))
