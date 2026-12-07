@@ -108,3 +108,44 @@ def test_progress_uses_stderr_and_actual_counts(tmp_path, monkeypatch, capsys):
     assert captured.err.splitlines() == ["mode: llm (model=fake-model)", "drafted 10/21 (llm 0, fallback 10)",
                                          "drafted 20/21 (llm 0, fallback 20)", "drafted 21/21 (llm 0, fallback 21)"]
     assert "http 403 | 21 | 21" in captured.out and "Total API calls: 21 for 21 applications" in captured.out
+
+
+def test_limit_applies_after_ingest_and_bounds_paid_calls(tmp_path, monkeypatch, capsys):
+    calls = []
+    def respond(self, request):
+        calls.append(request)
+        return httpx.Response(403)
+    monkeypatch.setattr(httpx.HTTPTransport, "handle_request", respond)
+    drafts = run_cli(tmp_path, monkeypatch, "--limit", "2")
+    assert [d["application_id"] for d in drafts] == ["private-0", "private-1"]
+    assert len(calls) == 2
+    output = tmp_path / "output"
+    assert len((output / "applications_current.jsonl").read_text().splitlines()) == 2
+    assert "private-2" not in (output / "rule_checks.csv").read_text()
+    assert "Total API calls: 2 for 2 applications" in capsys.readouterr().out
+    assert run_cli(tmp_path, monkeypatch, "--limit", "0") == [] and len(calls) == 2
+
+
+def test_configured_concurrency_ceiling(tmp_path, monkeypatch):
+    import time
+
+    monkeypatch.setenv("LLM_CONCURRENCY", "3")
+    lock = threading.Lock()
+    barrier = threading.Barrier(3, timeout=3)
+    active = peak = count = 0
+    def respond(self, request):
+        nonlocal active, peak, count
+        with lock:
+            count += 1
+            active += 1
+            peak = max(peak, active)
+            first_wave = count <= 3
+        if first_wave:
+            barrier.wait()
+        time.sleep(.02)
+        with lock:
+            active -= 1
+        return httpx.Response(403)
+    monkeypatch.setattr(httpx.HTTPTransport, "handle_request", respond)
+    run_cli(tmp_path, monkeypatch, count=7)
+    assert count == 7 and peak == 3

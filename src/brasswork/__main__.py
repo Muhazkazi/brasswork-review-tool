@@ -19,7 +19,10 @@ def main() -> None:
     parser.add_argument("--output", type=Path, required=True, help="Directory for CSV reports and JSONL drafts")
     parser.add_argument("--offline", action="store_true", help="Run locally without network access or an API key")
     parser.add_argument("--resume", action="store_true", help="Reuse validated LLM drafts from this output directory")
+    parser.add_argument("--limit", type=int, metavar="N", help="Process the first N current applications")
     args = parser.parse_args()
+    if args.limit is not None and args.limit < 0:
+        parser.error("--limit must be non-negative")
 
     if args.offline:
         print("mode: offline", file=sys.stderr, flush=True)
@@ -32,20 +35,21 @@ def main() -> None:
         print(f"mode: llm (model={settings.model or 'unconfigured'})", file=sys.stderr, flush=True)
 
     result = ingest(args.input, args.output)
+    current = result.current[:args.limit]
     with (args.output / "applications_current.jsonl").open("w", encoding="utf-8", newline="\n") as stream:
-        for submission in result.current:
+        for submission in current:
             stream.write(submission.source_line + "\n")
     catalog = json.loads((args.input / "areas.json").read_text(encoding="utf-8-sig"))
-    checks = write_rule_checks(result.current, catalog, args.output / "rule_checks.csv")
+    checks = write_rule_checks(current, catalog, args.output / "rule_checks.csv")
     area_names = {normalize_area_id(area["area_id"]): area["name"] for area in catalog["areas"]}
-    completed = load_completed(args.output, result.current, checks, area_names) if args.resume else {}
+    completed = load_completed(args.output, current, checks, area_names) if args.resume else {}
     reused = set(completed)
     llm_count = len(reused)
     if reused:
         print(f"resumed {len(reused)} LLM drafts", file=sys.stderr)
     records = []
     lock = Lock()
-    apps = {s.application_id: s.application for s in result.current}
+    apps = {s.application_id: s.application for s in current}
     try:
         with ExitStack() as files:
             partial = files.enter_context(open_journal(args.output / "drafts.partial.jsonl", args.resume))
@@ -76,7 +80,7 @@ def main() -> None:
                         save(item.draft)
                         records.append(record)
 
-                run_drafts(result.current, area_names, checks, settings, reused, finished)
+                run_drafts(current, area_names, checks, settings, reused, finished)
         # Publish only a complete run. Partial records stay in completion order.
         temporary = args.output / "drafts.jsonl.tmp"
         with temporary.open("w", encoding="utf-8", newline="\n") as stream:
@@ -95,6 +99,8 @@ def main() -> None:
     print(f"Rejected: {len(result.rejected)}")
     print(f"Superseded: {len(result.superseded)}")
     print(f"Current: {len(result.current)}")
+    if args.limit is not None:
+        print(f"Selected: {len(current)}")
 
 
 if __name__ == "__main__":

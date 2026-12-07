@@ -56,6 +56,19 @@ Each run replaces five reports in its selected output folder.
 | `applications_current.jsonl` | The full current submissions used by the review app. |
 | `rule_checks.csv` | Per-area results and explanations using the catalog's `as_of` date. |
 | `drafts.jsonl` | One draft per current submission. Check `drafted_by` and `model` to confirm which drafts used the endpoint. A provider or validation failure can produce a marked offline fallback. |
+| `drafts.partial.jsonl` | Checkpoint flushed after each completed draft, in completion order. |
+| `draft_attempts.jsonl` | Model-run diagnostics keyed by application ID, including each attempt's HTTP status when available, failure cause and reported token counts. |
+
+For a small model run, use a dedicated output directory:
+
+```powershell
+.\.venv\Scripts\python -m brasswork --input data --output output-trial --limit 5
+.\.venv\Scripts\python -m brasswork --input data --output output-trial --resume
+```
+
+The second command extends the trial to the full input. Resume reuses valid model drafts and retries offline fallbacks or missing records. Keep the diagnostics and checkpoint together so changed inputs can be detected. A fresh run replaces both model-run journals. Ctrl+C stops new work and lets in-flight requests finish within their configured HTTP timeouts. A completed run publishes `drafts.jsonl` in submission order.
+
+The summary counts calls and reported tokens for this invocation, including failed attempts. A length finish reason confirms provider truncation for that attempt. Malformed JSON without that finish reason is recorded as invalid JSON. After a daily quota error, remaining work uses the offline drafter and is eligible for a later resume.
 
 ## Start the app and record a decision
 

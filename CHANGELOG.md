@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added `--limit N` for inexpensive runs on the first N current submissions after ingestion and deduplication.
+
 - The CLI prints its drafting mode at startup and progress with model and fallback counts every ten saved drafts.
 
 - Completed drafts are flushed to a resumable checkpoint. Interrupted runs retain saved work, and final drafts publish atomically in original application order.
