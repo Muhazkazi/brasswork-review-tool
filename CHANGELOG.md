@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added configurable completion budget, reasoning effort, concurrency, timeout and temperature, with provider-specific parameters opt-in on unknown endpoints.
+
 - Model drafts now record per-attempt status, failure cause and provider token usage in a separate diagnostics file, with aggregate counts at the end of the run.
 
 - Offline suggestions are limited to requested catalog areas. Shared draft screening removes unrequested or duplicate suggestions and flags the repair for staff.

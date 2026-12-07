@@ -18,7 +18,7 @@ Both drafters suggest only catalog areas the applicant requested and supported w
 
 The request contains a temporary case number, experience, project idea, availability notes, and IDs and names of requested catalog areas. These let the model summarize interests, suggest relevant requested areas, quote evidence and raise questions for staff. The client withholds structured identity and contact fields, real application ID, birth date, guardian and emergency-contact records, inductions, weekly windows and rule results. Evaluation labels also stay local. Known identifiers and email- or phone-like strings repeated in prose are redacted. Free text can still reveal identifying details or health information.
 
-Applicant text is delimited as untrusted data. The client checks the reply's schema, allowed tags, area IDs and verbatim quotes. Code restores the real ID and adds local findings. Up to four requests run concurrently. A transient error or invalid reply gets one retry. Persistent failure yields a flagged offline draft. Offline mode uses keyword and negation rules and skips the model client entirely.
+Applicant text is delimited as untrusted data. The client checks the reply's schema, allowed tags, area IDs and verbatim quotes. Code restores the real ID and adds local findings. Two requests run concurrently by default. A transient error or invalid reply gets one retry. Persistent failure yields a flagged offline draft. Offline mode uses keyword and negation rules and skips the model client entirely.
 
 ## Human judgment and limits
 

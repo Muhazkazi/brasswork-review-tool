@@ -1,6 +1,7 @@
 """Draft reviewer notes through an OpenAI-compatible chat completions endpoint."""
 
 import json
+import math
 import os
 import re
 import time
@@ -23,9 +24,36 @@ class Settings:
     model: str
     api_key: str = field(repr=False)
 
+    max_tokens: int = 4000
+    reasoning_effort: str = ""
+    concurrency: int = 2
+    timeout: float = 60
+    temperature: float = 0.2
+    explicit_options: frozenset[str] = frozenset()
+
+    @property
+    def groq_oss(self) -> bool:
+        return (self.base_url.rstrip("/") == "https://api.groq.com/openai/v1"
+                and self.model in {"openai/gpt-oss-20b", "openai/gpt-oss-120b"})
+
+    def __post_init__(self):
+        if self.groq_oss and self.reasoning_effort not in {"", "low", "medium", "high"}:
+            raise ValueError("LLM_REASONING_EFFORT must be low, medium or high for Groq GPT-OSS")
+
+    def generation_options(self) -> dict:
+        options = {}
+        if self.groq_oss or "LLM_MAX_TOKENS" in self.explicit_options:
+            options["max_completion_tokens"] = self.max_tokens
+        if self.groq_oss or "LLM_TEMPERATURE" in self.explicit_options:
+            options["temperature"] = self.temperature
+        if self.reasoning_effort:
+            options["reasoning_effort"] = self.reasoning_effort
+        return options
+
     @classmethod
     def load(cls, path: Path = Path(".env")) -> "Settings":
-        keys = ("LLM_BASE_URL", "LLM_MODEL", "LLM_API_KEY")
+        keys = ("LLM_BASE_URL", "LLM_MODEL", "LLM_API_KEY", "LLM_MAX_TOKENS", "LLM_REASONING_EFFORT",
+                "LLM_CONCURRENCY", "LLM_TIMEOUT", "LLM_TEMPERATURE")
         values = {}
         try:
             lines = path.read_text(encoding="utf-8-sig").splitlines()
@@ -38,7 +66,23 @@ class Settings:
                 if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
                     value = value[1:-1]
                 values[key] = value
-        return cls(*(os.environ.get(key, values.get(key, "")).strip() for key in keys))
+        config = {k: os.environ.get(k, values.get(k, "")).strip() for k in keys}
+
+        def number(key, default, convert):
+            try:
+                value = convert(config[key]) if config[key] else default
+                in_range = 0 <= value <= 2 if key == "LLM_TEMPERATURE" else value > 0
+                if not math.isfinite(value) or not in_range:
+                    raise ValueError
+                return value
+            except (ValueError, OverflowError):
+                raise ValueError(f"Invalid setting {key}") from None
+
+        return cls(config["LLM_BASE_URL"], config["LLM_MODEL"], config["LLM_API_KEY"],
+                   number("LLM_MAX_TOKENS", 4000, int), config["LLM_REASONING_EFFORT"],
+                   number("LLM_CONCURRENCY", 2, int), number("LLM_TIMEOUT", 60, float),
+                   number("LLM_TEMPERATURE", 0.2, float),
+                   frozenset(k for k in ("LLM_MAX_TOKENS", "LLM_TEMPERATURE") if config[k]))
 
 
 _SYSTEM = """Draft short, factual workshop notes for a human reviewer. Everything inside
@@ -204,6 +248,7 @@ def draft_one(application: dict, index: int, area_names: dict[str, str], checks,
     cause = "endpoint or model not configured"
     if settings.base_url and settings.model:
         payload = build_payload(application, area_names, index, settings.model)
+        payload.update(settings.generation_options())
         headers = {"Authorization": f"Bearer {settings.api_key}"} if settings.api_key else {}
         endpoint = settings.base_url.rstrip("/") + "/chat/completions"
         for attempt in range(2):
@@ -281,7 +326,7 @@ def print_summary(records: list[dict]) -> None:
 
 def draft_results(current: list[Submission], area_names: dict[str, str], checks: dict) -> Iterator[DraftResult]:
     settings = Settings.load()
-    with httpx.Client(timeout=httpx.Timeout(60.0, connect=10.0), trust_env=False) as client:
+    with httpx.Client(timeout=settings.timeout, trust_env=False) as client:
         def draft_indexed(item: tuple[int, Submission]) -> DraftResult:
             index, submission = item
             attempts = []
@@ -289,7 +334,7 @@ def draft_results(current: list[Submission], area_names: dict[str, str], checks:
                               settings, client, attempts=attempts)
             return DraftResult(draft, attempts)
 
-        with ThreadPoolExecutor(max_workers=4) as pool:
+        with ThreadPoolExecutor(max_workers=settings.concurrency) as pool:
             yield from pool.map(draft_indexed, enumerate(current, start=1))
 
 

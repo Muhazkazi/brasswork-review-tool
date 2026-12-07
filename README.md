@@ -33,6 +33,13 @@ Copy-Item .env.example .env
 | `LLM_BASE_URL` | The provider's API base URL, including any version prefix, e.g. `http://127.0.0.1:11434/v1` for local Ollama. The client appends `/chat/completions`. |
 | `LLM_MODEL` | Exact model ID served by that endpoint. For a local runtime, load the model there first. |
 | `LLM_API_KEY` | Provider key. Leave empty for a local endpoint that accepts keyless requests. |
+| `LLM_MAX_TOKENS` | Completion budget, default 4000 for Groq GPT-OSS. |
+| `LLM_REASONING_EFFORT` | Optional. Groq GPT-OSS accepts low, medium or high. |
+| `LLM_CONCURRENCY` | Maximum simultaneous pipeline requests, default 2. |
+| `LLM_TIMEOUT` | HTTP timeout in seconds, default 60. |
+| `LLM_TEMPERATURE` | Sampling temperature, default 0.2 for Groq GPT-OSS. |
+
+For Groq GPT-OSS the client sends `max_completion_tokens` and `temperature`. Other endpoints receive those parameters only with explicit settings. All endpoints receive `reasoning_effort` only when configured. [Groq Chat API reference](https://console.groq.com/docs/api-reference)
 
 Shell values take precedence over `.env` in the working directory. Keep keys in the environment or the ignored local file.
 

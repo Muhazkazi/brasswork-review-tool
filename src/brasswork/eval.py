@@ -88,7 +88,7 @@ def evaluate(mode: str, samples: list[Sample], area_names: dict[str, str], runs:
 
             settings = Settings.load()
             model = settings.model or "unconfigured"
-            client = resources.enter_context(httpx.Client(timeout=httpx.Timeout(60, connect=10), trust_env=False))
+            client = resources.enter_context(httpx.Client(timeout=settings.timeout, trust_env=False))
 
         for _ in range(runs):
             predictions.append([])

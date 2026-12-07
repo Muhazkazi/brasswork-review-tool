@@ -264,3 +264,22 @@ def test_diagnostic_causes_and_token_usage(content, finish, cause):
     assert attempts == [{"http_status": 200, "total_tokens": 237, "reasoning_tokens": 201,
                          "cause": cause}] * len(attempts)
     assert 1 <= len(attempts) <= 2
+
+
+def test_generation_defaults_and_explicit_overrides(tmp_path, monkeypatch):
+    for key in ("LLM_MAX_TOKENS", "LLM_TEMPERATURE", "LLM_REASONING_EFFORT", "LLM_CONCURRENCY", "LLM_TIMEOUT"):
+        monkeypatch.delenv(key, raising=False)
+    assert SETTINGS.generation_options() == {}
+    with pytest.raises(ValueError, match="LLM_REASONING_EFFORT"):
+        Settings("https://api.groq.com/openai/v1", "openai/gpt-oss-20b", "", reasoning_effort="minimal")
+    groq = Settings("https://api.groq.com/openai/v1", "openai/gpt-oss-20b", "")
+    assert groq.generation_options() == {"max_completion_tokens": 4000, "temperature": 0.2}
+    for key, value in {"LLM_BASE_URL": SETTINGS.base_url, "LLM_MODEL": SETTINGS.model, "LLM_MAX_TOKENS": "8000",
+                       "LLM_REASONING_EFFORT": "low", "LLM_TEMPERATURE": "0", "LLM_CONCURRENCY": "3",
+                       "LLM_TIMEOUT": "12.5"}.items():
+        monkeypatch.setenv(key, value)
+    settings = Settings.load(tmp_path / ".env")
+    _, (request,) = run_mock(completion(json.dumps(reply())), settings=settings)
+    payload = json.loads(request.content)
+    assert (settings.concurrency, settings.timeout) == (3, 12.5)
+    assert (payload["max_completion_tokens"], payload["temperature"], payload["reasoning_effort"]) == (8000, 0, "low")

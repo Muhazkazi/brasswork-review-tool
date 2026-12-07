@@ -41,13 +41,13 @@ def test_offline_with_configured_provider_forbids_llm_import_and_socket_creation
 
 
 def test_online_cli_drafts_concurrently_and_isolates_failures_in_input_order(tmp_path, monkeypatch):
-    first_four = threading.Barrier(4, timeout=10)
+    first_two = threading.Barrier(2, timeout=10)
 
     def respond(self, request):
         content = json.loads(request.content)["messages"][1]["content"]
         case = json.loads(content.splitlines()[1])["application_id"]
         if case != "case-5":
-            first_four.wait()
+            first_two.wait()
         if case == "case-2":
             return httpx.Response(403)
         note = {"application_id": case, "summary": f"Sewing project for {case}.", "tags": ["textiles"],
