@@ -4,7 +4,7 @@ import json
 import os
 import re
 import time
-from collections.abc import Iterator
+from collections.abc import Iterator, Set
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -14,7 +14,6 @@ import httpx
 from ..ingest import Submission, requested_areas
 from .offline import draft_application
 from .schema import ALLOWED_TAGS, is_source_quote, screen_draft, source_fields
-from .verdicts import VERDICT_REASON, without_verdicts
 
 
 @dataclass(frozen=True)
@@ -128,28 +127,21 @@ def _read_reply(response: httpx.Response) -> dict:
     return draft
 
 
-def _finish(draft: dict, application: dict, requested_ids: set[str], baseline: dict, model: str) -> dict:
+def _finish(draft: dict, application: dict, area_ids: Set[str], baseline: dict, model: str) -> dict:
     """Repair supported list items, validate types, then add locally owned findings."""
     draft.update(application_id=application["application_id"], drafted_by="llm", model=model)
-    for key in ("tags", "evidence", "suggested_areas"):
+    for key in ("tags", "evidence"):
         if not isinstance(draft.get(key), list):
             raise ValueError(f"Expected a list for {key}")
     sources = source_fields(application)
     repairs = []
     tags = list(dict.fromkeys(t for t in draft["tags"] if isinstance(t, str) and t in ALLOWED_TAGS))
     evidence = [e for e in draft["evidence"] if is_source_quote(e, sources)]
-    areas = []
-    for area in draft["suggested_areas"]:
-        if isinstance(area, dict):
-            if isinstance(area.get("area_id"), str) and area["area_id"] in requested_ids:
-                areas.append(area)
-            elif isinstance(reason := area.get("reason"), str) and without_verdicts(reason) != reason:
-                repairs.append(VERDICT_REASON)
-    for key, cleaned in (("tags", tags), ("evidence", evidence), ("suggested_areas", areas)):
+    for key, cleaned in (("tags", tags), ("evidence", evidence)):
         if len(cleaned) != len(draft[key]):
             repairs.append(f"content: Dropped invalid or duplicate entries from {key}.")
         draft[key] = cleaned
-    draft = screen_draft(draft, application, requested_ids, offline_fallback=baseline)
+    draft = screen_draft(draft, application, area_ids, offline_fallback=baseline)
     if draft["drafted_by"] == "offline":
         draft["review_reasons"].append(_FALLBACK)
         return draft
@@ -182,13 +174,12 @@ def draft_one(application: dict, index: int, area_names: dict[str, str], checks,
         payload = build_payload(application, area_names, index, settings.model)
         headers = {"Authorization": f"Bearer {settings.api_key}"} if settings.api_key else {}
         endpoint = settings.base_url.rstrip("/") + "/chat/completions"
-        requested_ids = area_names.keys() & requested_areas(application).keys()
         for attempt in range(2):
             delay = 0.0
             try:
                 response = client.post(endpoint, json=payload, headers=headers)
                 if response.is_success:
-                    return _finish(_read_reply(response), application, requested_ids, baseline, settings.model)
+                    return _finish(_read_reply(response), application, area_names.keys(), baseline, settings.model)
                 if response.status_code not in {408, 425, 429} and not response.is_server_error:
                     break
                 delay = _retry_delay(response)

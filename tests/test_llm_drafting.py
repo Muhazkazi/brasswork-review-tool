@@ -232,3 +232,13 @@ def test_request_uses_each_normalized_area_once_in_submission_order():
     assert json.loads(content.splitlines()[1])["requested_areas"] == [
         {"area_id": key, "name": AREAS[key]} for key in ("WOOD", "TEXT")]
     assert draft["suggested_areas"] == reply()["suggested_areas"]
+
+
+def test_model_suggestions_follow_requested_order_and_duplicates_are_flagged():
+    app = dict(APP, requested_areas=[" wood ", "TEXT", "WOOD"])
+    textile = {"area_id": "TEXT", "reason": "Sewing interest"}
+    wood = {"area_id": "WOOD", "reason": "Woodworking interest"}
+    model = reply(suggested_areas=[textile, wood, textile])
+    draft, (request,) = run_mock(completion(json.dumps(model)), app=app)
+    assert draft["suggested_areas"] == [wood, textile] and draft["drafted_by"] == "llm"
+    assert draft["needs_review"] and any("duplicate" in r for r in draft["review_reasons"])

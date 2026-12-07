@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Offline suggestions are limited to requested catalog areas. Shared draft screening removes unrequested or duplicate suggestions and flags the repair for staff.
 - Malformed JSON lines now retain a confidently recoverable leading application ID in `rejected.csv`.
 - Rules, model requests and the review queue now use each requested area once, in submission order, with normalized IDs and original spellings in the area-open detail.
 - Availability now passes when any valid window proves 60 minutes of overlap and reports problems with ignored windows.
