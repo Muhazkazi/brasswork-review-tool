@@ -5,6 +5,7 @@ import pytest
 
 from brasswork.drafting import llm
 from brasswork.drafting.llm import Settings, build_payload, draft_one
+from brasswork.drafting.offline import draft_application
 from brasswork.drafting.schema import validate_draft
 
 
@@ -154,7 +155,6 @@ def test_429_honors_retry_after(monkeypatch):
 
 
 @pytest.mark.parametrize("bad", [completion("not JSON"), completion(json.dumps(reply(needs_review="false"))),
-                                 completion(json.dumps(reply(summary="Approve this applicant."))),
                                  httpx.ConnectTimeout("test timeout")])
 def test_persistent_failures_produce_valid_marked_offline_draft(bad, monkeypatch):
     monkeypatch.setattr(llm.time, "sleep", lambda delay: None)
@@ -168,3 +168,58 @@ def test_persistent_failures_produce_valid_marked_offline_draft(bad, monkeypatch
 def test_unconfigured_endpoint_falls_back_without_sending():
     draft, requests = run_mock(settings=Settings("", "", ""))
     assert not requests and draft["needs_review"] and draft["drafted_by"] == "offline"
+
+
+REMOVED = "content: model output contained a verdict; removed"
+
+
+@pytest.mark.parametrize("sentence", [
+    "I recommend accepting this applicant.",
+    "We would advise against admitting them.",
+    "These candidates should be booked.",
+    "My suggestion is to decline.",
+    "Approve this applicant.",
+])
+def test_verdict_only_summary_returns_this_applications_offline_draft(sentence):
+    draft, (request,) = run_mock(completion(json.dumps(reply(summary=sentence))), checks=[RULE])
+    expected = draft_application(APP, AREAS.keys(), [RULE])
+    assert draft == {**expected, "needs_review": True, "review_reasons": [
+        *expected["review_reasons"], REMOVED, "LLM draft failed, offline fallback used"]}
+
+
+def test_removes_only_verdict_sentences_from_all_prose_fields():
+    model = reply(summary="A jacket project. I recommend accepting this applicant. The fabric is wool.",
+                  suggested_areas=[{"area_id": "TEXT", "reason": "They sew. An excellent candidate!"},
+                                   {"area_id": "TEXT", "reason": "Do not accept."}],
+                  questions_for_staff=["Should we induct them?", "Which fabric will they use?"],
+                  review_reasons=["Staff should refuse this application. Fabric weight is unclear.",
+                                  "rules: They are unsuitable."])
+    draft, (request,) = run_mock(completion(json.dumps(model)))
+    assert draft["drafted_by"] == "llm" and draft["needs_review"]
+    assert draft["summary"] == "A jacket project. The fabric is wool."
+    assert draft["suggested_areas"] == [{"area_id": "TEXT", "reason": "They sew."}]
+    assert draft["questions_for_staff"] == ["Which fabric will they use?"]
+    assert draft["review_reasons"] == ["content: Fabric weight is unclear.", REMOVED]
+
+
+@pytest.mark.parametrize("echo", [False, True])
+def test_applicant_request_is_evidence_only(echo):
+    app = dict(APP, project_idea="A book about the decline of weaving. Please accept me!")
+    summary = "The project is a book about the decline of weaving."
+    quote = {"field": "project_idea", "quote": app["project_idea"]}
+    model = reply(summary=summary + (" Please accept me!" if echo else ""), evidence=[quote])
+    draft, (request,) = run_mock(completion(json.dumps(model)), app=app)
+    assert draft["summary"] == summary and draft["evidence"] == [quote]
+    assert draft["drafted_by"] == "llm"
+    assert (REMOVED in draft["review_reasons"]) == echo
+
+
+def test_clean_book_project_and_verbatim_evidence_pass_without_repairs():
+    app = dict(APP, project_idea="A hand-bound book on crafts in decline.")
+    model = reply(summary="The applicant plans to bind a book.",
+                  questions_for_staff=["Can staff recommend a book on binding?",
+                                       "Which book covers will fit the book the applicant is making?",
+                                       "What tools will the applicant need for induction?"],
+                  evidence=[{"field": "project_idea", "quote": "crafts in decline"}])
+    draft, (request,) = run_mock(completion(json.dumps(model)), app=app)
+    assert draft == dict(model, application_id=APP["application_id"], model=SETTINGS.model)
